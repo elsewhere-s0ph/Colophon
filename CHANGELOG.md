@@ -11,6 +11,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## Italiano
 
+### [1.3.0] – 2026-11-30
+
+#### Aggiunto
+- Riquadro apribile «Sostieni il progetto» in fondo alla pagina, con il link a Ko-fi; nessun contenuto bloccato e nessuno script esterno
+- Link «Un progetto di Little Elsewhere» e «Tutte le funzionalità» (pagina di presentazione di Colophon)
+
+#### Modificato
+- Informativa privacy aggiornata: i link esterni portano su altri siti e Colophon non invia loro nulla finché non li apri
+
 ### [1.2.1] – 2026-11-19
 
 #### Modificato
@@ -93,6 +102,15 @@ Prima versione stabile. Editor EPUB gratuito che funziona nel browser e anche of
 ---
 
 ## English
+
+### [1.3.0] – 2026-11-30
+
+#### Added
+- Collapsible "Support the project" box at the bottom of the page, with a link to Ko-fi; no locked content and no external scripts
+- "A project by Little Elsewhere" and "All features" (Colophon presentation page) links
+
+#### Changed
+- Privacy notice updated: external links lead to other sites and Colophon sends them nothing until you open them
 
 ### [1.2.1] – 2026-11-19
 

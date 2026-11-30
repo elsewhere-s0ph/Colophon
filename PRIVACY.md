@@ -19,6 +19,7 @@ Puoi cancellarli in qualsiasi momento dalle impostazioni del browser.
 
 - **Cerca online** (solo se premi il pulsante): titolo, autore o ISBN cercati vengono inviati a Google Books e Open Library, che vedono anche il tuo indirizzo IP e trattano i dati secondo le proprie informative.
 - **Hosting:** il sito è ospitato da Cloudflare, che registra i normali dati tecnici di accesso (ad esempio l'indirizzo IP) per far funzionare e proteggere il servizio.
+- **Link esterni:** i link a Ko-fi, a Little Elsewhere e alla pagina di presentazione di Colophon portano su altri siti, con le loro regole sulla privacy. Colophon non invia loro nulla finché non li apri.
 
 Il controllo ortografico, l'ottimizzazione delle immagini e tutte le altre funzioni lavorano solo sul tuo dispositivo.
 
@@ -34,7 +35,7 @@ Il controllo ortografico, l'ottimizzazione delle immagini e tutte le altre funzi
 
 Per domande o richieste sui dati: littlelsewhere@outlook.com
 
-Ultimo aggiornamento: 2 novembre 2026
+Ultimo aggiornamento: 30 novembre 2026
 
 ---
 
@@ -55,6 +56,7 @@ You can delete them at any time from your browser settings.
 
 - **Online search** (only when you press the button): the title, author or ISBN you search for is sent to Google Books and Open Library, which also see your IP address and handle the data under their own policies.
 - **Hosting:** the site is hosted by Cloudflare, which logs normal technical access data (such as the IP address) to run and protect the service.
+- **External links:** the links to Ko-fi, Little Elsewhere and the Colophon presentation page lead to other sites, with their own privacy rules. Colophon sends them nothing until you open them.
 
 Spell checking, image optimization and all other features run only on your device.
 
@@ -70,4 +72,4 @@ Spell checking, image optimization and all other features run only on your devic
 
 For questions or data requests: littlelsewhere@outlook.com
 
-Last updated: November 2, 2026
+Last updated: November 30, 2026
