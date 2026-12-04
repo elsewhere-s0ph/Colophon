@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.littlelsewhere.colophon",
+        "sha256_cert_fingerprints": ["B4:03:F9:0C:FE:EC:5F:27:B3:FA:A5:BB:2A:A6:BE:30:50:50:AD:B7:1E:A3:D2:18:D3:BA:D7:4B:09:D2:9C:3F"]
+      }
+    }]
