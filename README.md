@@ -5,145 +5,78 @@
 <h1 align="center">Colophon</h1>
 
 <p align="center">
-  <b>Editor EPUB gratuito, nel browser, che funziona anche offline.</b><br>
-  <b>A free EPUB editor that runs in your browser, even offline.</b>
+  <b>Edit your EPUB books right in the browser.</b><br>
+  Free, private, and it works offline.
 </p>
 
 <p align="center">
-  <a href="https://colophon-home.pages.dev"><b>colophon-home.pages.dev</b></a> · <a href="https://colophon-editor.pages.dev">colophon-editor.pages.dev</a><br>
-  <sub>Sito · Website &nbsp;|&nbsp; App</sub><br>
-  <a href="https://github.com/elsewhere-s0ph/Colophon">GitHub · elsewhere-s0ph/Colophon</a><br>
-  <a href="#italiano">Italiano</a> · <a href="#english">English</a>
+  <a href="https://colophon-editor.pages.dev"><b>▶ Open the app</b></a> &nbsp;·&nbsp;
+  <a href="https://colophon-home.pages.dev">Website</a> &nbsp;·&nbsp;
+  <a href="#italiano">Italiano</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="https://github.com/elsewhere-s0ph/Colophon/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/elsewhere-s0ph/Colophon?display_name=tag"></a>
+  <img alt="Works offline" src="https://img.shields.io/badge/works-offline-brightgreen">
+  <img alt="No account, no ads" src="https://img.shields.io/badge/no%20account-no%20ads-lightgrey">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/wide-01-metadati.png" width="760" alt="Colophon editing the metadata and cover of an EPUB">
 </p>
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/02-metadati.png" width="200" alt=""><br><sub>Metadati · Metadata</sub></td>
-    <td align="center"><img src="docs/screenshots/03-stile-anteprima.png" width="200" alt=""><br><sub>Stile · Style</sub></td>
-    <td align="center"><img src="docs/screenshots/05-ortografia.png" width="200" alt=""><br><sub>Ortografia · Spell check</sub></td>
-    <td align="center"><img src="docs/screenshots/08-scansione.png" width="200" alt=""><br><sub>Scansioni · Scan cleanup</sub></td>
+    <td align="center"><img src="docs/screenshots/02-metadati.png" width="200" alt=""><br><sub>Metadata</sub></td>
+    <td align="center"><img src="docs/screenshots/03-stile-anteprima.png" width="200" alt=""><br><sub>Style and live preview</sub></td>
+    <td align="center"><img src="docs/screenshots/05-ortografia.png" width="200" alt=""><br><sub>Spell check</sub></td>
+    <td align="center"><img src="docs/screenshots/08-scansione.png" width="200" alt=""><br><sub>Scan cleanup</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/09-immagini.png" width="200" alt=""><br><sub>Immagini · Images</sub></td>
-    <td align="center"><img src="docs/screenshots/10-riepilogo.png" width="200" alt=""><br><sub>Riepilogo · Summary</sub></td>
-    <td align="center"><img src="docs/screenshots/06-indice.png" width="200" alt=""><br><sub>Indice · Contents</sub></td>
-    <td align="center"><img src="docs/screenshots/14-titoli.png" width="200" alt=""><br><sub>Titoli · Headings</sub></td>
+    <td align="center"><img src="docs/screenshots/09-immagini.png" width="200" alt=""><br><sub>Images</sub></td>
+    <td align="center"><img src="docs/screenshots/10-riepilogo.png" width="200" alt=""><br><sub>Summary before saving</sub></td>
+    <td align="center"><img src="docs/screenshots/06-indice.png" width="200" alt=""><br><sub>Table of contents</sub></td>
+    <td align="center"><img src="docs/screenshots/14-titoli.png" width="200" alt=""><br><sub>Headings</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/11-carattere.png" width="200" alt=""><br><sub>Font incorporato · Embedded font</sub></td>
-    <td align="center"><img src="docs/screenshots/13-accessibilita.png" width="200" alt=""><br><sub>Accessibilità · Accessibility check</sub></td>
-    <td align="center"><img src="docs/screenshots/15-confronto.png" width="200" alt=""><br><sub>Prima e dopo · Before and after</sub></td>
-    <td align="center"><img src="docs/screenshots/16-capitoli.png" width="200" alt=""><br><sub>Capitoli · Chapter editor</sub></td>
+    <td align="center"><img src="docs/screenshots/11-carattere.png" width="200" alt=""><br><sub>Embedded font</sub></td>
+    <td align="center"><img src="docs/screenshots/13-accessibilita.png" width="200" alt=""><br><sub>Accessibility check</sub></td>
+    <td align="center"><img src="docs/screenshots/15-confronto.png" width="200" alt=""><br><sub>Before and after</sub></td>
+    <td align="center"><img src="docs/screenshots/16-capitoli.png" width="200" alt=""><br><sub>Chapter editor</sub></td>
   </tr>
 </table>
 
 ---
 
-## Italiano
-
-**Colophon** è una web app (PWA) per modificare i file **EPUB** direttamente dal browser: metadati, copertina, stile, indice e testo. È pensata come alternativa leggera alle funzioni di modifica di Calibre e funziona su Chromebook, Android, Windows, macOS e Linux. Si può installare come una normale app e, dopo la prima apertura, usare anche senza connessione.
-
-> **Privacy:** i tuoi libri non vengono mai caricati su nessun server. Ogni file viene letto, modificato e salvato sul tuo dispositivo. L'originale non viene mai toccato: il salvataggio crea un nuovo file.
-
-### Come funziona
-
-1. Apri un file EPUB (anche da Google Drive, tramite il selettore file del dispositivo).
-2. Modifica i campi e le opzioni che ti servono: le sezioni lasciate vuote non cambiano nulla.
-3. Prima di salvare, un **riepilogo** elenca ogni modifica (con numero di occorrenze e risparmio sulle immagini): puoi togliere la spunta a quelle che non vuoi applicare.
-4. Salva: scarichi un nuovo EPUB con le modifiche.
-
-Un EPUB è un archivio ZIP di pagine XHTML, immagini e un file di descrizione (OPF). Colophon lo legge nel browser, applica le modifiche ai file interessati e lo ricompone rispettando le regole del formato.
-
-### Caratteristiche
-
-**Metadati e copertina**
-- Titolo, autori, serie e numero, editore, lingua, data, tag e descrizione
-- Sostituzione della copertina (JPG o PNG)
-- **Ricerca online** di titolo, autore e copertina (Google Books, con Open Library come alternativa)
-- Rinomina del file con un modello, per esempio `{serie} {numero} - {titolo}`
-
-**Stile e impaginazione**, con anteprima del primo capitolo che si aggiorna in tempo reale
-- Margini, interlinea, spazio tra paragrafi, rientro della prima riga, dimensione del testo
-- Allineamento, sillabazione, carattere (Serif o Sans serif)
-- Capolettera dopo i titoli, titoli centrati o a sinistra
-- **Preset di stile** da salvare e riapplicare ad altri libri
-- Pulizia dello stile imposto dall'editore (colori, caratteri, dimensioni) o di tutti gli stili
-- **Carattere incorporato:** carica un font (TTF, OTF, WOFF, WOFF2; normale, grassetto, corsivo) e lo inserisce nel libro, così appare uguale su tutti i lettori; l'anteprima lo mostra subito
-
-**Pulizia del testo**
-- Virgolette caporali «…» o inglesi “…”, apostrofi tipografici
-- Tre puntini in …, spazi doppi, spazio prima della punteggiatura, dialoghi con il trattino lungo
-- **Cerca, sostituisci ed elimina** in tutto il libro, anche con espressioni regolari, con conteggio delle occorrenze
-
-**Pulizia da scansione (OCR)**, per libri convertiti da PDF o da scansioni
-- Unisce le parole spezzate dal trattino a fine riga ("impera-" / "tore") e i paragrafi interrotti a metà frase
-- Toglie i numeri di pagina isolati e le intestazioni o i piè di pagina che si ripetono (scegli tu quali)
-- **Analizza** mostra cosa verrebbe corretto, senza cambiare nulla
-
-**Controllo ortografico**
-- Trova le parole non presenti nel dizionario, in **italiano o inglese** (per esempio errori di scansione come "vImperatore")
-- Mostra la frase in cui compaiono e propone una correzione; scegli tu quali applicare a tutto il libro
-- Funziona offline (motore Hunspell compilato in WebAssembly) e può ignorare i nomi propri
-
-**EPUB 3 e accessibilità**
-- **Aggiornamento a EPUB 3** dei libri in EPUB 2: nuovo indice di navigazione (quello vecchio resta per i lettori datati), codice delle pagine aggiornato, ruoli e ordinamento degli autori convertiti. I libri aggiornati superano la verifica ufficiale di [EPUBCheck](https://www.w3.org/publishing/epubcheck/) senza errori né avvisi
-- **Lingua** impostata in ogni pagina
-- **Descrizioni delle immagini:** elenca le immagini senza testo alternativo, con anteprima, e permette di scriverlo o di segnarle come decorative
-- **Metadati di accessibilità** (schema.org) in base a ciò che l'app riconosce: testo, immagini, indice, ordine di lettura
-
-**Immagini**
-- **Ottimizzazione:** ricomprime JPG e PNG (copertina compresa) con larghezza massima e qualità a scelta, mostrando in anticipo il risparmio di spazio
-
-**Struttura del libro**
-- **Indice:** rinomina, sposta, cambia livello o elimina le voci; rigenera l'indice dai capitoli
-- **Controllo del libro:** segnala file mancanti o non dichiarati, collegamenti e immagini rotti, codice non valido, dati mancanti
-- **Statistiche:** capitoli, parole e tempo di lettura stimato
-- **Confronto prima e dopo:** capitolo per capitolo, con le differenze evidenziate (rosso = tolto, verde = aggiunto) e la possibilità di vedere solo "prima" o solo "dopo"
-- **Editor dei capitoli:** elimina capitoli inutili, cambia l'ordine, unisci o dividi capitoli, correggi il testo a mano; collegamenti e indice vengono aggiornati da soli
-- **Titoli e struttura:** trova i titoli scritti come testo semplice (grassetto, maiuscolo, «Capitolo 3») e li trasforma in veri titoli, aggiungendoli anche all'indice
-- **Pulizia del codice:** toglie span inutili, tratti di formattazione spezzati, paragrafi vuoti, a capo doppi, commenti e attributi vuoti
-- **Controllo dei metadati:** legge il libro e propone correzioni a titolo, autori, lingua e serie (nomi di file usati come titolo, maiuscolo, «Cognome, Nome», più autori nello stesso campo, lingua rilevata dal testo); scegli tu cosa applicare
-- **Note a piè di pagina:** controlla i riferimenti, aggiunge i link di ritorno, rinumera le note, toglie i collegamenti rotti e crea note a comparsa per i lettori EPUB 3
-- **Controllo di accessibilità:** un rapporto con problemi, avvisi e suggerimenti su descrizioni delle immagini, lingua, titoli, tabelle, collegamenti, contrasto dei colori, indice e metadati di accessibilità, con l'indicazione di come correggere
-- **Verifica di validità:** controlla che il file sia costruito correttamente (pacchetto, manifest, ordine di lettura, pagine XML, collegamenti, immagini, indice) e, prima di salvare, avvisa se le modifiche introducono nuovi problemi che potrebbero impedire l'apertura su alcuni lettori. È una verifica semplificata, non sostituisce EPUBCheck
-- **Aggiornamenti:** quando pubblichi una nuova versione, l'app mostra un avviso "Aggiorna" senza dover ricaricare più volte.
-- **Apri i file dal file manager:** installando Colophon su Chromebook o computer, un doppio clic su un `.epub` lo apre direttamente nell'app (non disponibile su Android)
-
-**Interfaccia**
-- **Italiano e inglese:** al primo avvio propone la lingua del dispositivo; si cambia in ogni momento con i pulsanti IT / EN
-- **Riepilogo prima del salvataggio:** ogni modifica è elencata e si può escludere singolarmente
-- **Annulla tutto:** un tocco riporta il libro e le opzioni a come erano all'apertura
-- Interfaccia in stile **Material 3 Expressive**: forme morbide e animate, colori tonali generati da un unico colore di base, interruttori, pulsanti a pillola e icone Google Material Symbols incorporate (funzionano offline)
-- Tema chiaro e scuro automatico, adatta a telefono, tablet e computer
-- Installabile e utilizzabile offline (tranne la ricerca online)
-
-### Limiti noti
-
-- Cerca e sostituisci agisce dentro un singolo blocco di testo: una frase interrotta da un grassetto o da un corsivo non viene trovata.
-- Alcune app di lettura (per esempio Kindle o Apple Books) ignorano margini e carattere se l'utente ha impostato i propri.
-- La ricerca online richiede connessione e dipende da servizi esterni che possono rifiutare temporaneamente le richieste.
-- Il controllo del libro segnala i problemi ma non li corregge.
-- Il correttore usa un dizionario, non un'intelligenza artificiale: non conosce nomi propri e termini inventati (vanno ignorati), per impostazione predefinita salta le parole con iniziale maiuscola e non verifica la grammatica.
-- Testata su Chrome; su altri browser alcune funzioni potrebbero comportarsi diversamente.
-
----
-
 ## English
 
-**Colophon** is a web app (PWA) to edit **EPUB** files right in your browser: metadata, cover, style, table of contents and text. It is a lightweight alternative to Calibre's editing features and works on Chromebook, Android, Windows, macOS and Linux. It can be installed like a regular app and, after the first visit, used without a connection.
+**Colophon** is a free EPUB editor that runs entirely in your browser. Fix a title, swap a cover, tidy the typography, clean up a bad scan, check accessibility: no desktop software, no account, no upload. It works on Chromebook, Android, Windows, macOS and Linux, can be installed like a regular app, and keeps working without a connection after the first visit.
 
-> **Privacy:** your books are never uploaded to any server. Every file is read, edited and saved on your device. The original is never touched: saving creates a new file.
+### Why Colophon
+
+- **Your books stay yours.** Every file is read, edited and saved on your device. Nothing is ever uploaded to a server.
+- **Nothing is touched until you say so.** The original is never modified: saving creates a new file, and a summary lists every change first, so you can untick the ones you don't want.
+- **Works offline.** Spell checker, dictionaries, fonts and icons are all built in.
+- **Safe to experiment.** Compare before and after chapter by chapter, undo everything with one tap, and get a warning before saving if a change could stop the book from opening on some readers.
+- **Free and open source.** No ads, no account, no locked features. MIT license.
+
+### Get started
+
+1. **Use it right away:** open [colophon-editor.pages.dev](https://colophon-editor.pages.dev), choose a language and pick an EPUB.
+2. **Install it (optional):** in Chrome or Edge use the install button in the address bar; on Android choose "Add to Home screen". It then opens like any other app and works offline.
+3. **Prefer a native app?** An Android version (APK) is available from the [Releases](https://github.com/elsewhere-s0ph/Colophon/releases) page.
 
 ### How it works
 
 1. Open an EPUB file (Google Drive files work too, through your device's file picker).
 2. Change the fields and options you need: sections left empty change nothing.
 3. Before saving, a **summary** lists every change (with occurrence counts and image savings): untick the ones you don't want to apply.
-4. Save: you download a new EPUB with your changes.
+4. Save: you get a new EPUB with your changes.
 
 An EPUB is a ZIP archive of XHTML pages, images and a description file (OPF). Colophon reads it in the browser, applies your changes to the files involved and repackages it following the format's rules.
 
-### Features
+### What you can do
 
 **Metadata and cover**
 - Title, authors, series and number, publisher, language, date, tags and description
@@ -195,7 +128,7 @@ An EPUB is a ZIP archive of XHTML pages, images and a description file (OPF). Co
 - **Footnotes:** checks references, adds links back, renumbers notes, removes broken links and creates pop-up notes for EPUB 3 readers
 - **Accessibility check:** a report with problems, warnings and suggestions on image descriptions, language, headings, tables, links, color contrast, table of contents and accessibility metadata, with hints on how to fix them
 - **File validity check:** checks that the file is built correctly (package, manifest, reading order, XML pages, links, images, table of contents) and, before saving, warns you if your changes introduce new problems that could stop it opening on some readers. It is a simplified check and does not replace EPUBCheck
-- **Updates:** when a new version is published, the app shows an "Update" notice, so no repeated reloads are needed.
+- **Easy updates:** when a new version is out, the app shows an "Update" notice: one tap and you are up to date
 - **Open files from your file manager:** once Colophon is installed on a Chromebook or computer, double-clicking an `.epub` opens it straight in the app (not available on Android)
 
 **Interface**
@@ -215,21 +148,135 @@ An EPUB is a ZIP archive of XHTML pages, images and a description file (OPF). Co
 - The spell checker uses a dictionary, not AI: it does not know proper names or invented terms (ignore them), skips capitalized words by default and does not check grammar.
 - Tested on Chrome; other browsers may behave differently.
 
+### Built with
+
+A single static page: plain HTML, CSS and JavaScript, no build step and no backend. [JSZip](https://stuk.github.io/jszip/) reads and writes the EPUB archives, [hunspell-asm](https://github.com/kwonoj/hunspell-asm) (MIT) powers the offline spell checker with the Italian dictionary from [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (GPL-3.0) and an English dictionary (MIT and BSD). The typeface is [Roboto Flex](https://github.com/googlefonts/roboto-flex) (SIL OFL 1.1) and the icons are [Material Symbols](https://fonts.google.com/icons) by Google (Apache 2.0). License texts are in `dict/` and `fonts/`.
+
+### Privacy
+
+Colophon works on your device and your books are never uploaded. The only network requests are the optional online lookup (Google Books, Open Library) and the app's own files. Details in [PRIVACY.md](PRIVACY.md).
+
+### Feedback and support
+
+Found a bug or have an idea? [Open an issue](https://github.com/elsewhere-s0ph/Colophon/issues). Colophon is free to use; if it saves you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/littlelsewhere). A project by [Little Elsewhere](https://littlelsewhere.pages.dev/).
+
+### License
+
+[MIT](LICENSE) © 2026 s0ph. Third-party dictionaries, fonts and libraries keep their own licenses.
+
 ---
 
-## Project / Progetto
+## Italiano
 
-A static site: no build step, no backend. / Un sito statico: nessuna compilazione, nessun server.
+**Colophon** è un editor EPUB gratuito che funziona interamente nel browser. Correggi un titolo, cambi la copertina, sistemi la tipografia, ripulisci una scansione fatta male, controlli l'accessibilità: niente software da installare sul computer, niente account, niente caricamenti. Funziona su Chromebook, Android, Windows, macOS e Linux, si installa come una normale app e dopo la prima visita continua a funzionare anche senza connessione.
 
-| File | |
-|---|---|
-| `index.html` | The whole app (HTML, CSS, JavaScript) / L'app completa |
-| `manifest.webmanifest`, `sw.js` | Installation and offline cache / Installazione e cache offline |
-| `icon.svg`, `icon-192.png`, `icon-512.png` | Icons / Icone |
-| `hunspell.bundle.js`, `dict/` | Spell checker engine and dictionaries / Motore e dizionari del correttore |
+### Perché Colophon
 
-**Libraries / Librerie:** [JSZip](https://stuk.github.io/jszip/) (read and write EPUB archives), [hunspell-asm](https://github.com/kwonoj/hunspell-asm) (MIT), Italian dictionary from [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (GPL-3.0) and English dictionary (MIT and BSD). Font: [Roboto Flex](https://github.com/googlefonts/roboto-flex) (SIL OFL 1.1). Icons: [Material Symbols](https://fonts.google.com/icons) by Google (Apache 2.0). License texts are in `dict/` and `fonts/`.
+- **I tuoi libri restano tuoi.** Ogni file viene letto, modificato e salvato sul tuo dispositivo. Non viene mai caricato su nessun server.
+- **Niente cambia finché non lo decidi tu.** L'originale non viene mai modificato: il salvataggio crea un nuovo file e prima un riepilogo elenca ogni modifica, così puoi togliere la spunta a quelle che non vuoi.
+- **Funziona offline.** Correttore ortografico, dizionari, caratteri e icone sono tutti inclusi.
+- **Puoi provare senza paura.** Confronta prima e dopo capitolo per capitolo, annulla tutto con un tocco e ricevi un avviso prima di salvare se una modifica potrebbe impedire l'apertura del libro su alcuni lettori.
+- **Gratuita e open source.** Niente pubblicità, niente account, nessuna funzione bloccata. Licenza MIT.
 
-**Privacy:** Colophon works on your device; books are never uploaded. See / Vedi [PRIVACY.md](PRIVACY.md).
+### Come iniziare
 
-**Licenza / License:** [MIT](LICENSE) © 2026 s0ph. Dizionari, font e librerie di terze parti mantengono le proprie licenze · Third-party dictionaries, fonts and libraries keep their own licenses.
+1. **Usala subito:** apri [colophon-editor.pages.dev](https://colophon-editor.pages.dev), scegli la lingua e seleziona un EPUB.
+2. **Installala (facoltativo):** in Chrome o Edge usa il pulsante di installazione nella barra dell'indirizzo; su Android scegli «Aggiungi a schermata Home». Si apre poi come qualsiasi altra app e funziona offline.
+3. **Preferisci un'app nativa?** Una versione Android (APK) è disponibile nella pagina [Releases](https://github.com/elsewhere-s0ph/Colophon/releases).
+
+### Come funziona
+
+1. Apri un file EPUB (anche da Google Drive, tramite il selettore file del dispositivo).
+2. Modifica i campi e le opzioni che ti servono: le sezioni lasciate vuote non cambiano nulla.
+3. Prima di salvare, un **riepilogo** elenca ogni modifica (con numero di occorrenze e risparmio sulle immagini): puoi togliere la spunta a quelle che non vuoi applicare.
+4. Salva: ottieni un nuovo EPUB con le modifiche.
+
+Un EPUB è un archivio ZIP di pagine XHTML, immagini e un file di descrizione (OPF). Colophon lo legge nel browser, applica le modifiche ai file interessati e lo ricompone rispettando le regole del formato.
+
+### Cosa puoi fare
+
+**Metadati e copertina**
+- Titolo, autori, serie e numero, editore, lingua, data, tag e descrizione
+- Sostituzione della copertina (JPG o PNG)
+- **Ricerca online** di titolo, autore e copertina (Google Books, con Open Library come alternativa)
+- Rinomina del file con un modello, per esempio `{serie} {numero} - {titolo}`
+
+**Stile e impaginazione**, con anteprima del primo capitolo che si aggiorna in tempo reale
+- Margini, interlinea, spazio tra paragrafi, rientro della prima riga, dimensione del testo
+- Allineamento, sillabazione, carattere (Serif o Sans serif)
+- Capolettera dopo i titoli, titoli centrati o a sinistra
+- **Preset di stile** da salvare e riapplicare ad altri libri
+- Pulizia dello stile imposto dall'editore (colori, caratteri, dimensioni) o di tutti gli stili
+- **Carattere incorporato:** carica un font (TTF, OTF, WOFF, WOFF2; normale, grassetto, corsivo) e lo inserisce nel libro, così appare uguale su tutti i lettori; l'anteprima lo mostra subito
+
+**Pulizia del testo**
+- Virgolette caporali «…» o inglesi “…”, apostrofi tipografici
+- Tre puntini in …, spazi doppi, spazio prima della punteggiatura, dialoghi con il trattino lungo
+- **Cerca, sostituisci ed elimina** in tutto il libro, anche con espressioni regolari, con conteggio delle occorrenze
+
+**Pulizia da scansione (OCR)**, per libri convertiti da PDF o da scansioni
+- Unisce le parole spezzate dal trattino a fine riga ("impera-" / "tore") e i paragrafi interrotti a metà frase
+- Toglie i numeri di pagina isolati e le intestazioni o i piè di pagina che si ripetono (scegli tu quali)
+- **Analizza** mostra cosa verrebbe corretto, senza cambiare nulla
+
+**Controllo ortografico**
+- Trova le parole non presenti nel dizionario, in **italiano o inglese** (per esempio errori di scansione come "vImperatore")
+- Mostra la frase in cui compaiono e propone una correzione; scegli tu quali applicare a tutto il libro
+- Funziona offline (motore Hunspell compilato in WebAssembly) e può ignorare i nomi propri
+
+**EPUB 3 e accessibilità**
+- **Aggiornamento a EPUB 3** dei libri in EPUB 2: nuovo indice di navigazione (quello vecchio resta per i lettori datati), codice delle pagine aggiornato, ruoli e ordinamento degli autori convertiti. I libri aggiornati superano la verifica ufficiale di [EPUBCheck](https://www.w3.org/publishing/epubcheck/) senza errori né avvisi
+- **Lingua** impostata in ogni pagina
+- **Descrizioni delle immagini:** elenca le immagini senza testo alternativo, con anteprima, e permette di scriverlo o di segnarle come decorative
+- **Metadati di accessibilità** (schema.org) in base a ciò che l'app riconosce: testo, immagini, indice, ordine di lettura
+
+**Immagini**
+- **Ottimizzazione:** ricomprime JPG e PNG (copertina compresa) con larghezza massima e qualità a scelta, mostrando in anticipo il risparmio di spazio
+
+**Struttura del libro**
+- **Indice:** rinomina, sposta, cambia livello o elimina le voci; rigenera l'indice dai capitoli
+- **Controllo del libro:** segnala file mancanti o non dichiarati, collegamenti e immagini rotti, codice non valido, dati mancanti
+- **Statistiche:** capitoli, parole e tempo di lettura stimato
+- **Confronto prima e dopo:** capitolo per capitolo, con le differenze evidenziate (rosso = tolto, verde = aggiunto) e la possibilità di vedere solo "prima" o solo "dopo"
+- **Editor dei capitoli:** elimina capitoli inutili, cambia l'ordine, unisci o dividi capitoli, correggi il testo a mano; collegamenti e indice vengono aggiornati da soli
+- **Titoli e struttura:** trova i titoli scritti come testo semplice (grassetto, maiuscolo, «Capitolo 3») e li trasforma in veri titoli, aggiungendoli anche all'indice
+- **Pulizia del codice:** toglie span inutili, tratti di formattazione spezzati, paragrafi vuoti, a capo doppi, commenti e attributi vuoti
+- **Controllo dei metadati:** legge il libro e propone correzioni a titolo, autori, lingua e serie (nomi di file usati come titolo, maiuscolo, «Cognome, Nome», più autori nello stesso campo, lingua rilevata dal testo); scegli tu cosa applicare
+- **Note a piè di pagina:** controlla i riferimenti, aggiunge i link di ritorno, rinumera le note, toglie i collegamenti rotti e crea note a comparsa per i lettori EPUB 3
+- **Controllo di accessibilità:** un rapporto con problemi, avvisi e suggerimenti su descrizioni delle immagini, lingua, titoli, tabelle, collegamenti, contrasto dei colori, indice e metadati di accessibilità, con l'indicazione di come correggere
+- **Verifica di validità:** controlla che il file sia costruito correttamente (pacchetto, manifest, ordine di lettura, pagine XML, collegamenti, immagini, indice) e, prima di salvare, avvisa se le modifiche introducono nuovi problemi che potrebbero impedire l'apertura su alcuni lettori. È una verifica semplificata, non sostituisce EPUBCheck
+- **Aggiornamenti semplici:** quando esce una nuova versione, l'app mostra un avviso «Aggiorna»: un tocco e sei aggiornato
+- **Apri i file dal file manager:** installando Colophon su Chromebook o computer, un doppio clic su un `.epub` lo apre direttamente nell'app (non disponibile su Android)
+
+**Interfaccia**
+- **Italiano e inglese:** al primo avvio propone la lingua del dispositivo; si cambia in ogni momento con i pulsanti IT / EN
+- **Riepilogo prima del salvataggio:** ogni modifica è elencata e si può escludere singolarmente
+- **Annulla tutto:** un tocco riporta il libro e le opzioni a come erano all'apertura
+- Interfaccia in stile **Material 3 Expressive**: forme morbide e animate, colori tonali generati da un unico colore di base, interruttori, pulsanti a pillola e icone Google Material Symbols incorporate (funzionano offline)
+- Tema chiaro e scuro automatico, adatta a telefono, tablet e computer
+- Installabile e utilizzabile offline (tranne la ricerca online)
+
+### Limiti noti
+
+- Cerca e sostituisci agisce dentro un singolo blocco di testo: una frase interrotta da un grassetto o da un corsivo non viene trovata.
+- Alcune app di lettura (per esempio Kindle o Apple Books) ignorano margini e carattere se l'utente ha impostato i propri.
+- La ricerca online richiede connessione e dipende da servizi esterni che possono rifiutare temporaneamente le richieste.
+- Il controllo del libro segnala i problemi ma non li corregge.
+- Il correttore usa un dizionario, non un'intelligenza artificiale: non conosce nomi propri e termini inventati (vanno ignorati), per impostazione predefinita salta le parole con iniziale maiuscola e non verifica la grammatica.
+- Testata su Chrome; su altri browser alcune funzioni potrebbero comportarsi diversamente.
+
+### Realizzata con
+
+Una singola pagina statica: HTML, CSS e JavaScript semplici, senza compilazione e senza server. [JSZip](https://stuk.github.io/jszip/) legge e scrive gli archivi EPUB, [hunspell-asm](https://github.com/kwonoj/hunspell-asm) (MIT) alimenta il correttore ortografico offline con il dizionario italiano di [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (GPL-3.0) e un dizionario inglese (MIT e BSD). Il carattere è [Roboto Flex](https://github.com/googlefonts/roboto-flex) (SIL OFL 1.1) e le icone sono [Material Symbols](https://fonts.google.com/icons) di Google (Apache 2.0). I testi delle licenze sono in `dict/` e `fonts/`.
+
+### Privacy
+
+Colophon lavora sul tuo dispositivo e i tuoi libri non vengono mai caricati. Le uniche richieste di rete sono la ricerca online facoltativa (Google Books, Open Library) e i file dell'app stessa. Dettagli in [PRIVACY.md](PRIVACY.md).
+
+### Segnalazioni e sostegno
+
+Hai trovato un errore o hai un'idea? [Apri una segnalazione](https://github.com/elsewhere-s0ph/Colophon/issues). Colophon è gratuita; se ti fa risparmiare tempo, puoi [offrirmi un caffè su Ko-fi](https://ko-fi.com/littlelsewhere). Un progetto di [Little Elsewhere](https://littlelsewhere.pages.dev/).
+
+### Licenza
+
+[MIT](LICENSE) © 2026 s0ph. Dizionari, font e librerie di terze parti mantengono le proprie licenze.
