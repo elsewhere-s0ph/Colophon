@@ -11,7 +11,7 @@ var CORE = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.pn
   "lib/jszip.min.js", "fonts/roboto-flex.woff2"];
 // Indispensabili: senza questi l'installazione fallisce e riparte al prossimo avvio
 var ESSENTIAL = ["./", "index.html"];
-var LATER = ["hunspell.bundle.js", "dict/it.aff", "dict/it.dic", "dict/en.aff", "dict/en.dic", "lib/convert.js", "lib/mammoth.browser.min.js", "lib/marked.umd.js"];
+var LATER = ["hunspell.bundle.js", "dict/it.aff", "dict/it.dic", "dict/en.aff", "dict/en.dic", "lib/convert.js", "lib/mobi.js", "lib/mammoth.browser.min.js", "lib/marked.umd.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(C).then(function (c) {

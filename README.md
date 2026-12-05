@@ -113,7 +113,7 @@ An EPUB is a ZIP archive of XHTML pages, images and a description file (OPF). Co
 - **Accessibility metadata** (schema.org) based on what the app detects: text, images, table of contents, reading order
 
 **Convert files**
-- Turn **DOCX, TXT, Markdown, HTML and FB2** files into EPUB and open them straight in the editor
+- Turn **DOCX, TXT, Markdown, HTML, FB2 and Kindle (MOBI, AZW3)** files into EPUB and open them straight in the editor
 - Export an EPUB to **DOCX, HTML, Markdown or TXT**
 - Works on your device, also offline; DRM-protected files are not converted
 
@@ -154,7 +154,7 @@ An EPUB is a ZIP archive of XHTML pages, images and a description file (OPF). Co
 
 ### Built with
 
-A single static page: plain HTML, CSS and JavaScript, no build step and no backend. [JSZip](https://stuk.github.io/jszip/) reads and writes the EPUB archives, [mammoth.js](https://github.com/mwilliamson/mammoth.js) (BSD-2-Clause) reads DOCX and [marked](https://github.com/markedjs/marked) (MIT) reads Markdown, [hunspell-asm](https://github.com/kwonoj/hunspell-asm) (MIT) powers the offline spell checker with the Italian dictionary from [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (GPL-3.0) and an English dictionary (MIT and BSD). The typeface is [Roboto Flex](https://github.com/googlefonts/roboto-flex) (SIL OFL 1.1) and the icons are [Material Symbols](https://fonts.google.com/icons) by Google (Apache 2.0). License texts are in `dict/` and `fonts/`.
+A single static page: plain HTML, CSS and JavaScript, no build step and no backend. [JSZip](https://stuk.github.io/jszip/) reads and writes the EPUB archives, [mammoth.js](https://github.com/mwilliamson/mammoth.js) (BSD-2-Clause) reads DOCX and [marked](https://github.com/markedjs/marked) (MIT) reads Markdown, the MOBI/AZW3 reader comes from [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT), [hunspell-asm](https://github.com/kwonoj/hunspell-asm) (MIT) powers the offline spell checker with the Italian dictionary from [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (GPL-3.0) and an English dictionary (MIT and BSD). The typeface is [Roboto Flex](https://github.com/googlefonts/roboto-flex) (SIL OFL 1.1) and the icons are [Material Symbols](https://fonts.google.com/icons) by Google (Apache 2.0). License texts are in `dict/` and `fonts/`.
 
 ### Privacy
 
@@ -234,7 +234,7 @@ Un EPUB è un archivio ZIP di pagine XHTML, immagini e un file di descrizione (O
 - **Metadati di accessibilità** (schema.org) in base a ciò che l'app riconosce: testo, immagini, indice, ordine di lettura
 
 **Converti file**
-- Trasforma file **DOCX, TXT, Markdown, HTML e FB2** in EPUB e aprili subito nell'editor
+- Trasforma file **DOCX, TXT, Markdown, HTML, FB2 e Kindle (MOBI, AZW3)** in EPUB e aprili subito nell'editor
 - Esporta un EPUB in **DOCX, HTML, Markdown o TXT**
 - Funziona sul tuo dispositivo, anche offline; i file protetti da DRM non vengono convertiti
 
@@ -275,7 +275,7 @@ Un EPUB è un archivio ZIP di pagine XHTML, immagini e un file di descrizione (O
 
 ### Realizzata con
 
-Una singola pagina statica: HTML, CSS e JavaScript semplici, senza compilazione e senza server. [JSZip](https://stuk.github.io/jszip/) legge e scrive gli archivi EPUB, [mammoth.js](https://github.com/mwilliamson/mammoth.js) (BSD-2-Clause) legge i DOCX e [marked](https://github.com/markedjs/marked) (MIT) il Markdown, [hunspell-asm](https://github.com/kwonoj/hunspell-asm) (MIT) alimenta il correttore ortografico offline con il dizionario italiano di [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (GPL-3.0) e un dizionario inglese (MIT e BSD). Il carattere è [Roboto Flex](https://github.com/googlefonts/roboto-flex) (SIL OFL 1.1) e le icone sono [Material Symbols](https://fonts.google.com/icons) di Google (Apache 2.0). I testi delle licenze sono in `dict/` e `fonts/`.
+Una singola pagina statica: HTML, CSS e JavaScript semplici, senza compilazione e senza server. [JSZip](https://stuk.github.io/jszip/) legge e scrive gli archivi EPUB, [mammoth.js](https://github.com/mwilliamson/mammoth.js) (BSD-2-Clause) legge i DOCX e [marked](https://github.com/markedjs/marked) (MIT) il Markdown, il lettore MOBI/AZW3 viene da [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT), [hunspell-asm](https://github.com/kwonoj/hunspell-asm) (MIT) alimenta il correttore ortografico offline con il dizionario italiano di [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (GPL-3.0) e un dizionario inglese (MIT e BSD). Il carattere è [Roboto Flex](https://github.com/googlefonts/roboto-flex) (SIL OFL 1.1) e le icone sono [Material Symbols](https://fonts.google.com/icons) di Google (Apache 2.0). I testi delle licenze sono in `dict/` e `fonts/`.
 
 ### Privacy
 

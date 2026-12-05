@@ -11,6 +11,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## Italiano
 
+### [1.5.0] – 2026-12-05
+
+#### Aggiunto
+- «Converti file» legge anche i libri Kindle senza DRM: MOBI, AZW e AZW3 diventano EPUB (con copertina, immagini e indice)
+- I file Kindle protetti da DRM vengono riconosciuti e non convertiti
+
+#### Modificato
+- I menu a tendina hanno ora gli stessi angoli arrotondati del resto dell'app (nei browser meno recenti resta il menu di sistema)
+
 ### [1.4.0] – 2026-12-05
 
 #### Aggiunto
@@ -115,6 +124,15 @@ Prima versione stabile. Editor EPUB gratuito che funziona nel browser e anche of
 ---
 
 ## English
+
+### [1.5.0] – 2026-12-05
+
+#### Added
+- "Convert files" now also reads DRM-free Kindle books: MOBI, AZW and AZW3 become EPUB (with cover, images and table of contents)
+- DRM-protected Kindle files are detected and not converted
+
+#### Changed
+- Drop-down menus now have the same rounded corners as the rest of the app (older browsers keep the system menu)
 
 ### [1.4.0] – 2026-12-05
 
