@@ -11,6 +11,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## Italiano
 
+### [1.6.0] – 2026-12-05
+
+#### Aggiunto
+- «Converti file» legge anche i PDF con testo e li trasforma in EPUB: paragrafi ricomposti, sillabazione a fine riga ricucita, titoli e capitoli riconosciuti, numeri di pagina e intestazioni ripetute tolti
+- I PDF che sono solo scansioni (senza testo) o protetti da password vengono segnalati e non convertiti
+- Durante la conversione di un PDF si vede l'avanzamento pagina per pagina
+
 ### [1.5.0] – 2026-12-05
 
 #### Aggiunto
@@ -124,6 +131,13 @@ Prima versione stabile. Editor EPUB gratuito che funziona nel browser e anche of
 ---
 
 ## English
+
+### [1.6.0] – 2026-12-05
+
+#### Added
+- "Convert files" now also reads PDFs with text and turns them into EPUB: paragraphs rebuilt, end-of-line hyphenation repaired, headings and chapters detected, page numbers and repeated headers removed
+- PDFs that are only scans (no text) or password-protected are reported and not converted
+- PDF conversion shows page-by-page progress
 
 ### [1.5.0] – 2026-12-05
 
