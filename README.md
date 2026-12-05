@@ -65,7 +65,6 @@
 
 1. **Use it right away:** open [colophon-editor.pages.dev](https://colophon-editor.pages.dev), choose a language and pick an EPUB.
 2. **Install it (optional):** in Chrome or Edge use the install button in the address bar; on Android choose "Add to Home screen". It then opens like any other app and works offline.
-3. **Prefer a native app?** An Android version (APK) is available from the [Releases](https://github.com/elsewhere-s0ph/Colophon/releases) page.
 
 ### How it works
 
@@ -113,6 +112,11 @@ An EPUB is a ZIP archive of XHTML pages, images and a description file (OPF). Co
 - **Image descriptions:** lists images without alternative text, with a thumbnail, and lets you write it or mark them as decorative
 - **Accessibility metadata** (schema.org) based on what the app detects: text, images, table of contents, reading order
 
+**Convert files**
+- Turn **DOCX, TXT, Markdown, HTML and FB2** files into EPUB and open them straight in the editor
+- Export an EPUB to **DOCX, HTML, Markdown or TXT**
+- Works on your device, also offline; DRM-protected files are not converted
+
 **Images**
 - **Optimization:** recompresses JPG and PNG (cover included) with a maximum width and quality of your choice, showing the space saved beforehand
 
@@ -150,7 +154,7 @@ An EPUB is a ZIP archive of XHTML pages, images and a description file (OPF). Co
 
 ### Built with
 
-A single static page: plain HTML, CSS and JavaScript, no build step and no backend. [JSZip](https://stuk.github.io/jszip/) reads and writes the EPUB archives, [hunspell-asm](https://github.com/kwonoj/hunspell-asm) (MIT) powers the offline spell checker with the Italian dictionary from [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (GPL-3.0) and an English dictionary (MIT and BSD). The typeface is [Roboto Flex](https://github.com/googlefonts/roboto-flex) (SIL OFL 1.1) and the icons are [Material Symbols](https://fonts.google.com/icons) by Google (Apache 2.0). License texts are in `dict/` and `fonts/`.
+A single static page: plain HTML, CSS and JavaScript, no build step and no backend. [JSZip](https://stuk.github.io/jszip/) reads and writes the EPUB archives, [mammoth.js](https://github.com/mwilliamson/mammoth.js) (BSD-2-Clause) reads DOCX and [marked](https://github.com/markedjs/marked) (MIT) reads Markdown, [hunspell-asm](https://github.com/kwonoj/hunspell-asm) (MIT) powers the offline spell checker with the Italian dictionary from [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (GPL-3.0) and an English dictionary (MIT and BSD). The typeface is [Roboto Flex](https://github.com/googlefonts/roboto-flex) (SIL OFL 1.1) and the icons are [Material Symbols](https://fonts.google.com/icons) by Google (Apache 2.0). License texts are in `dict/` and `fonts/`.
 
 ### Privacy
 
@@ -182,7 +186,6 @@ Found a bug or have an idea? [Open an issue](https://github.com/elsewhere-s0ph/C
 
 1. **Usala subito:** apri [colophon-editor.pages.dev](https://colophon-editor.pages.dev), scegli la lingua e seleziona un EPUB.
 2. **Installala (facoltativo):** in Chrome o Edge usa il pulsante di installazione nella barra dell'indirizzo; su Android scegli «Aggiungi a schermata Home». Si apre poi come qualsiasi altra app e funziona offline.
-3. **Preferisci un'app nativa?** Una versione Android (APK) è disponibile nella pagina [Releases](https://github.com/elsewhere-s0ph/Colophon/releases).
 
 ### Come funziona
 
@@ -230,6 +233,11 @@ Un EPUB è un archivio ZIP di pagine XHTML, immagini e un file di descrizione (O
 - **Descrizioni delle immagini:** elenca le immagini senza testo alternativo, con anteprima, e permette di scriverlo o di segnarle come decorative
 - **Metadati di accessibilità** (schema.org) in base a ciò che l'app riconosce: testo, immagini, indice, ordine di lettura
 
+**Converti file**
+- Trasforma file **DOCX, TXT, Markdown, HTML e FB2** in EPUB e aprili subito nell'editor
+- Esporta un EPUB in **DOCX, HTML, Markdown o TXT**
+- Funziona sul tuo dispositivo, anche offline; i file protetti da DRM non vengono convertiti
+
 **Immagini**
 - **Ottimizzazione:** ricomprime JPG e PNG (copertina compresa) con larghezza massima e qualità a scelta, mostrando in anticipo il risparmio di spazio
 
@@ -267,7 +275,7 @@ Un EPUB è un archivio ZIP di pagine XHTML, immagini e un file di descrizione (O
 
 ### Realizzata con
 
-Una singola pagina statica: HTML, CSS e JavaScript semplici, senza compilazione e senza server. [JSZip](https://stuk.github.io/jszip/) legge e scrive gli archivi EPUB, [hunspell-asm](https://github.com/kwonoj/hunspell-asm) (MIT) alimenta il correttore ortografico offline con il dizionario italiano di [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (GPL-3.0) e un dizionario inglese (MIT e BSD). Il carattere è [Roboto Flex](https://github.com/googlefonts/roboto-flex) (SIL OFL 1.1) e le icone sono [Material Symbols](https://fonts.google.com/icons) di Google (Apache 2.0). I testi delle licenze sono in `dict/` e `fonts/`.
+Una singola pagina statica: HTML, CSS e JavaScript semplici, senza compilazione e senza server. [JSZip](https://stuk.github.io/jszip/) legge e scrive gli archivi EPUB, [mammoth.js](https://github.com/mwilliamson/mammoth.js) (BSD-2-Clause) legge i DOCX e [marked](https://github.com/markedjs/marked) (MIT) il Markdown, [hunspell-asm](https://github.com/kwonoj/hunspell-asm) (MIT) alimenta il correttore ortografico offline con il dizionario italiano di [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (GPL-3.0) e un dizionario inglese (MIT e BSD). Il carattere è [Roboto Flex](https://github.com/googlefonts/roboto-flex) (SIL OFL 1.1) e le icone sono [Material Symbols](https://fonts.google.com/icons) di Google (Apache 2.0). I testi delle licenze sono in `dict/` e `fonts/`.
 
 ### Privacy
 

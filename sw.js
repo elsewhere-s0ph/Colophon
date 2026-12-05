@@ -2,7 +2,7 @@
 // La versione della cache viene scritta da build.sh a ogni pubblicazione su Cloudflare
 // (impronta dei file dell'app). Se build.sh non gira, vale la versione manuale qui sotto.
 var BUILD = "__BUILD__";
-var C = "colophon-" + (BUILD.charAt(0) === "_" ? "v20" : BUILD);
+var C = "colophon-" + (BUILD.charAt(0) === "_" ? "v21" : BUILD);
 var DATA = "colophon-data-1"; // correttore e dizionari: cambiano di rado, restano tra una versione e l'altra
 
 var CORE = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
@@ -11,7 +11,7 @@ var CORE = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.pn
   "lib/jszip.min.js", "fonts/roboto-flex.woff2"];
 // Indispensabili: senza questi l'installazione fallisce e riparte al prossimo avvio
 var ESSENTIAL = ["./", "index.html"];
-var LATER = ["hunspell.bundle.js", "dict/it.aff", "dict/it.dic", "dict/en.aff", "dict/en.dic"];
+var LATER = ["hunspell.bundle.js", "dict/it.aff", "dict/it.dic", "dict/en.aff", "dict/en.dic", "lib/convert.js", "lib/mammoth.browser.min.js", "lib/marked.umd.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(C).then(function (c) {
