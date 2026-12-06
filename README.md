@@ -114,7 +114,7 @@ An EPUB is a ZIP archive of XHTML pages, images and a description file (OPF). Co
 
 **Convert files**
 - Turn **DOCX, TXT, Markdown, HTML, FB2, Kindle (MOBI, AZW3) and text-based PDF** files into EPUB and open them straight in the editor
-- Export an EPUB to **DOCX, HTML, Markdown or TXT**
+- Export an EPUB to **DOCX, HTML, Markdown, TXT or PDF**, and (experimental) to **MOBI or AZW3** for Kindle
 - Works on your device, also offline; DRM-protected files are not converted
 
 **Images**
@@ -235,7 +235,7 @@ Un EPUB è un archivio ZIP di pagine XHTML, immagini e un file di descrizione (O
 
 **Converti file**
 - Trasforma file **DOCX, TXT, Markdown, HTML, FB2, Kindle (MOBI, AZW3) e PDF con testo** in EPUB e aprili subito nell'editor
-- Esporta un EPUB in **DOCX, HTML, Markdown o TXT**
+- Esporta un EPUB in **DOCX, HTML, Markdown, TXT o PDF** e (sperimentale) in **MOBI o AZW3** per Kindle
 - Funziona sul tuo dispositivo, anche offline; i file protetti da DRM non vengono convertiti
 
 **Immagini**

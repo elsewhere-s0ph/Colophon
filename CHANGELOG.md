@@ -11,6 +11,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## Italiano
 
+### [1.7.0] – 2026-12-06
+
+#### Aggiunto
+- «Converti file» esporta un EPUB anche in **PDF**: si apre la finestra di stampa del dispositivo, dove basta scegliere «Salva come PDF» (impaginazione con margini, interruzione di pagina a ogni capitolo, immagini incluse)
+- Esportazione sperimentale di un EPUB in **MOBI** e **AZW3** per Kindle, con copertina, immagini e indice. Il formato è molto restrittivo e non è stato provato su un Kindle reale: se puoi, invia l'EPUB direttamente ad Amazon (Invia a Kindle)
+
 ### [1.6.0] – 2026-12-05
 
 #### Aggiunto
@@ -131,6 +137,12 @@ Prima versione stabile. Editor EPUB gratuito che funziona nel browser e anche of
 ---
 
 ## English
+
+### [1.7.0] – 2026-12-06
+
+#### Added
+- "Convert files" now exports an EPUB to **PDF** too: the device's print dialog opens and you just choose "Save as PDF" (page margins, a page break at each chapter, images included)
+- Experimental export of an EPUB to **MOBI** and **AZW3** for Kindle, with cover, images and table of contents. The format is very restrictive and has not been tried on a real Kindle: if you can, send the EPUB straight to Amazon (Send to Kindle)
 
 ### [1.6.0] – 2026-12-05
 
