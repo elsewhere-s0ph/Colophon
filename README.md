@@ -5,7 +5,7 @@
 <h1 align="center">Colophon</h1>
 
 <p align="center">
-  <b>Edit your EPUB books right in the browser.</b><br>
+  <b>Edit and convert your EPUB books right in the browser.</b><br>
   Free, private, and it works offline.
 </p>
 
@@ -45,18 +45,22 @@
     <td align="center"><img src="docs/screenshots/15-confronto.png" width="200" alt=""><br><sub>Before and after</sub></td>
     <td align="center"><img src="docs/screenshots/16-capitoli.png" width="200" alt=""><br><sub>Chapter editor</sub></td>
   </tr>
+  <tr>
+    <td align="center" colspan="4"><img src="docs/screenshots/17-converti.png" width="240" alt=""><br><sub>Convert files</sub></td>
+  </tr>
 </table>
 
 ---
 
 ## English
 
-**Colophon** is a free EPUB editor that runs entirely in your browser. Fix a title, swap a cover, tidy the typography, clean up a bad scan, check accessibility: no desktop software, no account, no upload. It works on Chromebook, Android, Windows, macOS and Linux, can be installed like a regular app, and keeps working without a connection after the first visit.
+**Colophon** is a free EPUB editor that runs entirely in your browser. Fix a title, swap a cover, tidy the typography, clean up a bad scan, check accessibility, and convert books between formats (DOCX, PDF, Kindle and more): no desktop software, no account, no upload. It works on Chromebook, Android, Windows, macOS and Linux, can be installed like a regular app, and keeps working without a connection after the first visit.
 
 ### Why Colophon
 
 - **Your books stay yours.** Every file is read, edited and saved on your device. Nothing is ever uploaded to a server.
 - **Nothing is touched until you say so.** The original is never modified: saving creates a new file, and a summary lists every change first, so you can untick the ones you don't want.
+- **Private conversion.** Turn a Word, PDF, Kindle or text file into an EPUB, or an EPUB into another format, without sending anything to an online converter.
 - **Works offline.** Spell checker, dictionaries, fonts and icons are all built in.
 - **Safe to experiment.** Compare before and after chapter by chapter, undo everything with one tap, and get a warning before saving if a change could stop the book from opening on some readers.
 - **Free and open source.** No ads, no account, no locked features. MIT license.
@@ -113,9 +117,22 @@ An EPUB is a ZIP archive of XHTML pages, images and a description file (OPF). Co
 - **Accessibility metadata** (schema.org) based on what the app detects: text, images, table of contents, reading order
 
 **Convert files**
-- Turn **DOCX, TXT, Markdown, HTML, FB2, Kindle (MOBI, AZW3) and text-based PDF** files into EPUB and open them straight in the editor
-- Export an EPUB to **DOCX, HTML, Markdown, TXT or PDF**, and (experimental) to **MOBI or AZW3** for Kindle
-- Works on your device, also offline; DRM-protected files are not converted
+
+Everything happens on your device, also offline: no file is uploaded. Any format can be converted to any other, going through EPUB.
+
+| Format | Into EPUB | From EPUB |
+|---|:-:|:-:|
+| Word (DOCX) | ✓ | ✓ |
+| Plain text (TXT) | ✓ | ✓ |
+| Markdown | ✓ | ✓ |
+| HTML | ✓ | ✓ |
+| FB2 | ✓ | – |
+| Kindle (MOBI, AZW, AZW3), DRM-free | ✓ | MOBI and AZW3, experimental |
+| PDF, text-based | ✓ | via the print dialog ("Save as PDF") |
+
+- Converted books open straight in the editor, so you can fix metadata, style and structure before saving
+- Headings become chapters and the table of contents is built for you; images are kept
+- DRM-protected files, scanned PDFs (no OCR) and password-protected PDFs are not converted
 
 **Images**
 - **Optimization:** recompresses JPG and PNG (cover included) with a maximum width and quality of your choice, showing the space saved beforehand
@@ -150,6 +167,8 @@ An EPUB is a ZIP archive of XHTML pages, images and a description file (OPF). Co
 - Online lookup needs a connection and relies on external services that may temporarily refuse requests.
 - The book check reports problems but does not fix them.
 - The spell checker uses a dictionary, not AI: it does not know proper names or invented terms (ignore them), skips capitalized words by default and does not check grammar.
+- PDF conversion rebuilds text, chapters and paragraphs from the page layout: images, bold and italic are lost, and multi-column pages or complex tables may come out imperfect. Scanned PDFs need OCR first.
+- MOBI and AZW3 export is experimental and has not been tested on every Kindle: internal links and the original styles are not carried over. Complex Word layouts may be simplified too.
 - Tested on Chrome; other browsers may behave differently.
 
 ### Built with
@@ -172,12 +191,13 @@ Found a bug or have an idea? [Open an issue](https://github.com/elsewhere-s0ph/C
 
 ## Italiano
 
-**Colophon** è un editor EPUB gratuito che funziona interamente nel browser. Correggi un titolo, cambi la copertina, sistemi la tipografia, ripulisci una scansione fatta male, controlli l'accessibilità: niente software da installare sul computer, niente account, niente caricamenti. Funziona su Chromebook, Android, Windows, macOS e Linux, si installa come una normale app e dopo la prima visita continua a funzionare anche senza connessione.
+**Colophon** è un editor EPUB gratuito che funziona interamente nel browser. Correggi un titolo, cambi la copertina, sistemi la tipografia, ripulisci una scansione fatta male, controlli l'accessibilità e converti i libri da un formato all'altro (DOCX, PDF, Kindle e altri): niente software da installare sul computer, niente account, niente caricamenti. Funziona su Chromebook, Android, Windows, macOS e Linux, si installa come una normale app e dopo la prima visita continua a funzionare anche senza connessione.
 
 ### Perché Colophon
 
 - **I tuoi libri restano tuoi.** Ogni file viene letto, modificato e salvato sul tuo dispositivo. Non viene mai caricato su nessun server.
 - **Niente cambia finché non lo decidi tu.** L'originale non viene mai modificato: il salvataggio crea un nuovo file e prima un riepilogo elenca ogni modifica, così puoi togliere la spunta a quelle che non vuoi.
+- **Conversione privata.** Trasformi un file Word, PDF, Kindle o di testo in EPUB, o un EPUB in un altro formato, senza mandare nulla a un convertitore online.
 - **Funziona offline.** Correttore ortografico, dizionari, caratteri e icone sono tutti inclusi.
 - **Puoi provare senza paura.** Confronta prima e dopo capitolo per capitolo, annulla tutto con un tocco e ricevi un avviso prima di salvare se una modifica potrebbe impedire l'apertura del libro su alcuni lettori.
 - **Gratuita e open source.** Niente pubblicità, niente account, nessuna funzione bloccata. Licenza MIT.
@@ -234,9 +254,22 @@ Un EPUB è un archivio ZIP di pagine XHTML, immagini e un file di descrizione (O
 - **Metadati di accessibilità** (schema.org) in base a ciò che l'app riconosce: testo, immagini, indice, ordine di lettura
 
 **Converti file**
-- Trasforma file **DOCX, TXT, Markdown, HTML, FB2, Kindle (MOBI, AZW3) e PDF con testo** in EPUB e aprili subito nell'editor
-- Esporta un EPUB in **DOCX, HTML, Markdown, TXT o PDF** e (sperimentale) in **MOBI o AZW3** per Kindle
-- Funziona sul tuo dispositivo, anche offline; i file protetti da DRM non vengono convertiti
+
+Tutto avviene sul tuo dispositivo, anche offline: nessun file viene caricato. Ogni formato si può convertire in ogni altro, passando dall'EPUB.
+
+| Formato | In EPUB | Da EPUB |
+|---|:-:|:-:|
+| Word (DOCX) | ✓ | ✓ |
+| Testo semplice (TXT) | ✓ | ✓ |
+| Markdown | ✓ | ✓ |
+| HTML | ✓ | ✓ |
+| FB2 | ✓ | – |
+| Kindle (MOBI, AZW, AZW3), senza DRM | ✓ | MOBI e AZW3, sperimentale |
+| PDF, con testo | ✓ | tramite la finestra di stampa («Salva come PDF») |
+
+- I libri convertiti si aprono subito nell'editor, così puoi correggere metadati, stile e struttura prima di salvare
+- I titoli diventano capitoli e l'indice viene creato da solo; le immagini vengono mantenute
+- I file protetti da DRM, i PDF scansionati (niente OCR) e quelli con password non vengono convertiti
 
 **Immagini**
 - **Ottimizzazione:** ricomprime JPG e PNG (copertina compresa) con larghezza massima e qualità a scelta, mostrando in anticipo il risparmio di spazio
@@ -271,6 +304,8 @@ Un EPUB è un archivio ZIP di pagine XHTML, immagini e un file di descrizione (O
 - La ricerca online richiede connessione e dipende da servizi esterni che possono rifiutare temporaneamente le richieste.
 - Il controllo del libro segnala i problemi ma non li corregge.
 - Il correttore usa un dizionario, non un'intelligenza artificiale: non conosce nomi propri e termini inventati (vanno ignorati), per impostazione predefinita salta le parole con iniziale maiuscola e non verifica la grammatica.
+- La conversione dei PDF ricostruisce testo, capitoli e paragrafi dall'impaginazione: immagini, grassetto e corsivo si perdono e le pagine a più colonne o le tabelle complesse possono venire imperfette. I PDF scansionati richiedono prima un OCR.
+- L'esportazione in MOBI e AZW3 è sperimentale e non è stata provata su tutti i Kindle: collegamenti interni e stili originali non vengono mantenuti. Anche le impaginazioni Word complesse possono essere semplificate.
 - Testata su Chrome; su altri browser alcune funzioni potrebbero comportarsi diversamente.
 
 ### Realizzata con
