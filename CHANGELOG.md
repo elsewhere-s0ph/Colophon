@@ -11,6 +11,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## Italiano
 
+### [1.7.1] – 2026-12-06
+
+#### Corretto
+- «Converti file»: dopo un aggiornamento poteva restare in memoria una vecchia copia dei moduli di conversione, con errori come «Formato non supportato» per MOBI/AZW3. Ora i moduli si aggiornano insieme all'app e quelli vecchi vengono rimossi
+
 ### [1.7.0] – 2026-12-06
 
 #### Aggiunto
@@ -137,6 +142,11 @@ Prima versione stabile. Editor EPUB gratuito che funziona nel browser e anche of
 ---
 
 ## English
+
+### [1.7.1] – 2026-12-06
+
+#### Fixed
+- "Convert files": after an update an old copy of the conversion modules could stay cached, causing errors such as "Unsupported format" for MOBI/AZW3. The modules now update together with the app and old ones are removed
 
 ### [1.7.0] – 2026-12-06
 

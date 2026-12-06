@@ -11,7 +11,9 @@ var CORE = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.pn
   "lib/jszip.min.js", "fonts/roboto-flex.woff2"];
 // Indispensabili: senza questi l'installazione fallisce e riparte al prossimo avvio
 var ESSENTIAL = ["./", "index.html"];
-var LATER = ["hunspell.bundle.js", "dict/it.aff", "dict/it.dic", "dict/en.aff", "dict/en.dic", "lib/convert.js", "lib/mobi.js", "lib/kindle.js", "lib/mammoth.browser.min.js", "lib/marked.umd.js"];
+var LATER = ["hunspell.bundle.js", "dict/it.aff", "dict/it.dic", "dict/en.aff", "dict/en.dic"];
+// Moduli di conversione: cambiano a ogni versione, quindi stanno nella cache della versione (non in DATA)
+var LAZY = ["lib/convert.js", "lib/kindle.js", "lib/mobi.js", "lib/mammoth.browser.min.js", "lib/marked.umd.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(C).then(function (c) {
@@ -38,16 +40,29 @@ self.addEventListener("activate", function (e) {
     return Promise.all(ks.filter(function (k) {
       return (k.indexOf("colophon-") === 0 || k.indexOf("epub-") === 0) && k !== C && k !== DATA;
     }).map(function (k) { return caches.delete(k); }));
+  }).then(function () {
+    // Pulizia: le vecchie versioni dei moduli di conversione non devono restare in DATA
+    return caches.open(DATA).then(function (c) {
+      return c.keys().then(function (ks) {
+        return Promise.all(ks.filter(function (k) { return /\/lib\//.test(k.url); }).map(function (k) { return c.delete(k); }));
+      });
+    });
   }).then(function () { return self.clients.claim(); }));
 });
 
 // Scarica in secondo piano (a richiesta della pagina) ciò che serve solo offline per il correttore
 function warm() {
-  return caches.open(DATA).then(function (c) {
+  var a = caches.open(DATA).then(function (c) {
     return Promise.all(LATER.map(function (u) {
       return c.match(u).then(function (hit) { return hit || c.add(u).catch(function () {}); });
     }));
   });
+  var b = caches.open(C).then(function (c) {
+    return Promise.all(LAZY.map(function (u) {
+      return c.match(u).then(function (hit) { return hit || fetch(new Request(u, { cache: "reload" })).then(function (r) { if (r.ok) return c.put(u, r); }).catch(function () {}); });
+    }));
+  });
+  return Promise.all([a, b]);
 }
 self.addEventListener("message", function (e) {
   if (e.data && e.data.type === "warm") e.waitUntil(warm());
