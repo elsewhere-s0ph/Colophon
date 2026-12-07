@@ -700,5 +700,6 @@ jobs:
             echo "Nessuna modifica al progetto nativo."
           else
             git commit -m "chore(android): progetto nativo Capacitor per Colophon"
-            git push origin HEAD:main
+            # Push sul branch da cui il workflow è stato lanciato, mai direttamente su main
+            git push origin HEAD:"${{ github.ref_name }}"
           fi
