@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.lighthouseci/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/release.keystore
+*.keystore
+*.jks
+.DS_Store

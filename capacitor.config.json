@@ -1,0 +1,13 @@
+{
+  "appId": "studio.littleelsewhere.colophon",
+  "appName": "Colophon",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "backgroundColor": "#f8fafa"
+}
