@@ -4,6 +4,12 @@
 //   icon-512.png           — icona scura (notte)
 //   icon.svg               — glyph per "themed icons" (opzionale)
 // Genera in android/app/src/main/res/: mipmap legacy, adaptive day/night, monochrome.
+//
+// Adaptive icons (API 26+): ogni layer è 108dp ma il launcher mostra solo il
+// 66% centrale e il mask (cerchio, squircle) taglia ancora i bordi. Mettere
+// l'opera intera nel layer background la fa risultare "zoomata": l'opera va
+// ridotta (qui al 66% del layer) e centrata nel FOREGROUND, sopra un
+// background del colore del bordo dell'opera stessa, così si fonde senza cornice.
 import sharp from "sharp";
 import { mkdirSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -12,6 +18,8 @@ const LIGHT_SRC = "icon-maskable-512.png";
 const DARK_SRC = "icon-512.png";
 const MONO_SRC = "icon.svg";
 const RES = "android/app/src/main/res";
+const FG_SCALE = 0.66; // quota del layer 108dp dentro la zona visibile (72dp)
+const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
 
 let light = existsSync(LIGHT_SRC) ? LIGHT_SRC : DARK_SRC;
 let dark = existsSync(DARK_SRC) ? DARK_SRC : light;
@@ -32,7 +40,39 @@ function circleMask(s) {
   );
 }
 
-// Legacy: launcher Android < 8
+// Colore del bordo dell'opera (striscia a metà del lato sinistro): diventa il
+// background del layer adaptive, così l'opera rimpicciolita non mostra cornice.
+async function edgeColor(src) {
+  try {
+    const meta = await sharp(src).metadata();
+    const W = meta.width || 512, H = meta.height || 512;
+    const w = Math.max(4, Math.round(W * 0.06));
+    const h = Math.max(4, Math.round(H * 0.06));
+    const st = await sharp(src)
+      .extract({ left: 0, top: Math.round((H - h) / 2), width: w, height: h })
+      .stats();
+    return { ...st.dominant, alpha: 1 };
+  } catch {
+    return { r: 245, g: 242, b: 235, alpha: 1 };
+  }
+}
+
+async function solidPng(s, color, file) {
+  await sharp({ create: { width: s, height: s, channels: 4, background: color } })
+    .png().toFile(file);
+}
+
+// Opera ridotta e centrata sul layer, con bordo trasparente
+async function foregroundPng(src, s, file) {
+  const fg = Math.round(s * FG_SCALE);
+  const pad = Math.max(0, Math.floor((s - fg) / 2));
+  const rest = s - fg - pad;
+  await sharp(src).resize(fg, fg, { fit: "contain", background: TRANSPARENT })
+    .extend({ top: pad, bottom: rest, left: pad, right: rest, background: TRANSPARENT })
+    .png().toFile(file);
+}
+
+// Legacy: launcher Android < 8 (opera intera, full-bleed: qui il mask non taglia)
 for (const [d, s] of Object.entries(LEGACY)) {
   const dir = join(RES, "mipmap-" + d);
   mkdirSync(dir, { recursive: true });
@@ -42,17 +82,26 @@ for (const [d, s] of Object.entries(LEGACY)) {
     .toFile(join(dir, "ic_launcher_round.png"));
 }
 
-// Adaptive: background per densità, giorno e notte
+// Adaptive: giorno e notte, background = colore del bordo, foreground = opera al 66%
+const LIGHT_BG = await edgeColor(light);
+const DARK_BG = await edgeColor(dark);
 for (const [d, s] of Object.entries(ADAPTIVE)) {
   const dayDir = join(RES, "drawable-" + d);
   const nightDir = join(RES, "drawable-night-" + d);
   mkdirSync(dayDir, { recursive: true });
   mkdirSync(nightDir, { recursive: true });
-  await sharp(light).resize(s, s, { fit: "cover" }).png().toFile(join(dayDir, "ic_launcher_background.png"));
-  await sharp(dark).resize(s, s, { fit: "cover" }).png().toFile(join(nightDir, "ic_launcher_background.png"));
+  await solidPng(s, LIGHT_BG, join(dayDir, "ic_launcher_background.png"));
+  await solidPng(s, DARK_BG, join(nightDir, "ic_launcher_background.png"));
+  await foregroundPng(light, s, join(dayDir, "ic_launcher_foreground.png"));
+  await foregroundPng(dark, s, join(nightDir, "ic_launcher_foreground.png"));
   if (hasMono) {
+    // Il glyph monocromo sta anche lui dentro la zona visibile, non a tutto layer
+    const fg = Math.round(s * FG_SCALE);
+    const pad = Math.max(0, Math.floor((s - fg) / 2));
+    const rest = s - fg - pad;
     await sharp(MONO_SRC, { density: 300 })
-      .resize(s, s, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .resize(fg, fg, { fit: "contain", background: TRANSPARENT })
+      .extend({ top: pad, bottom: rest, left: pad, right: rest, background: TRANSPARENT })
       .png().toFile(join(dayDir, "ic_launcher_monochrome.png"));
   }
 }
@@ -62,7 +111,7 @@ const ADAPTIVE_XML =
   `<?xml version="1.0" encoding="utf-8"?>\n` +
   `<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n` +
   `    <background android:drawable="@drawable/ic_launcher_background"/>\n` +
-  `    <foreground android:drawable="@android:color/transparent"/>\n` +
+  `    <foreground android:drawable="@drawable/ic_launcher_foreground"/>\n` +
   mono +
   `</adaptive-icon>\n`;
 
