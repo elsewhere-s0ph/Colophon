@@ -1,0 +1,132 @@
+name: bump
+
+on:
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: "Rebuilda l'APK sull'ultima release esistente (senza bump di versione)"
+        type: boolean
+        default: false
+      kind:
+        description: "Tipo di bump (ignorato se rebuild o versione manuale)"
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      version:
+        description: "Versione manuale semver, maggiore della corrente (lascia vuoto per il bump automatico)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: bump
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    if: ${{ inputs.rebuild }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuilda l'ultima release col codice attuale
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LAST=$(git tag --sort=-v:refname | head -1)
+          [ -n "$LAST" ] || { echo "::error::nessun tag esistente: fai prima un bump normale"; exit 1; }
+          echo "Rebuild di $LAST col codice corrente di main"
+          gh workflow run release.yml --ref main -f tag="$LAST"
+
+  bump:
+    if: ${{ !inputs.rebuild }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Calcola e scrivi la nuova versione
+        id: ver_out
+        env:
+          KIND: ${{ inputs.kind }}
+          MANUAL: ${{ inputs.version }}
+        run: |
+          node --input-type=module -e '
+            import { readFileSync, writeFileSync, appendFileSync } from "node:fs";
+            const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+            const cur = pkg.version;
+            const parts = cur.split(".").map(Number);
+            const manual = (process.env.MANUAL || "").trim();
+            const kind = process.env.KIND || "patch";
+            let next;
+            if (manual) {
+              if (!/^\d+\.\d+\.\d+$/.test(manual)) {
+                console.error("::error::versione manuale non semver: " + manual); process.exit(1);
+              }
+              const m = manual.split(".").map(Number);
+              const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+              if (cmp(m, parts) <= 0) {
+                console.error("::error::la versione manuale (" + manual + ") deve essere maggiore di " + cur);
+                process.exit(1);
+              }
+              next = manual;
+            } else if (kind === "major") {
+              next = (parts[0] + 1) + ".0.0";
+            } else if (kind === "minor") {
+              next = parts[0] + "." + (parts[1] + 1) + ".0";
+            } else {
+              next = parts[0] + "." + parts[1] + "." + (parts[2] + 1);
+            }
+            pkg.version = next;
+            writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+            appendFileSync(process.env.GITHUB_OUTPUT, "version=" + next + "\n");
+            console.log("versione: " + cur + " → " + next);
+          '
+      - name: Changelog dai commit (bilingue)
+        env:
+          VERSION: ${{ steps.ver_out.outputs.version }}
+        run: |
+          VERSION="${VERSION:-sconosciuta}"
+          PREV=$(git tag --sort=-v:refname | head -1 || true)
+          RANGE="${PREV:+$PREV..}HEAD"
+          BULLETS=$(git log "$RANGE" --pretty=format:"- %s" \
+            | grep -v "chore: release" | grep -v -- "- Merge " || true)
+          [ -n "$BULLETS" ] || BULLETS="- Manutenzione e correzioni / Maintenance and fixes"
+          cat > release_body.md <<EOF
+          > **Bozza:** pubblica la release per avviare la build e allegare \`Colophon.apk\` + \`SHA256SUMS.txt\`.
+
+          ## Colophon $VERSION
+
+          ### EN
+          $BULLETS
+
+          ### IT
+          $BULLETS
+          EOF
+      - name: Commit, tag e push
+        env:
+          VERSION: ${{ steps.ver_out.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json
+          git commit -m "chore: release $VERSION"
+          git push origin HEAD:main
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
+      - name: Release bozza
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver_out.outputs.version }}
+          name: Colophon v${{ steps.ver_out.outputs.version }}
+          draft: true
+          body_path: release_body.md

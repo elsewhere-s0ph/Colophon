@@ -1,0 +1,21 @@
+{
+  "name": "colophon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Colophon: editor EPUB nel browser (PWA) + app Android via Capacitor",
+  "scripts": {
+    "build": "sh build.sh && node scripts/copy-web.mjs",
+    "check": "node scripts/check.mjs",
+    "icons": "node scripts/gen-android-icons.mjs",
+    "verify:apk": "node scripts/verify-apk.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "sharp": "^0.33.5"
+  }
+}
