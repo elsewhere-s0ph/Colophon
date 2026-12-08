@@ -54,7 +54,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Calcola e scrivi la nuova versione (base: ultima release)
+      - name: "Calcola e scrivi la nuova versione (base: ultima release)"
         id: ver_out
         env:
           KIND: ${{ inputs.kind }}
