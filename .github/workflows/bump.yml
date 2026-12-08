@@ -106,27 +106,80 @@ jobs:
             console.log("ultima release: " + (tagMax ? tagMax.join(".") : "nessuna") + " - package.json: " + pkgParts.join("."));
             console.log("versione: " + cur + " -> " + next);
           '
-      - name: Changelog dai commit (bilingue)
+      - name: Changelog dai commit (bilingue, EN prima)
         env:
           VERSION: ${{ steps.ver_out.outputs.version }}
         run: |
           VERSION="${VERSION:-sconosciuta}"
-          PREV=$(git tag --sort=-v:refname | head -1 || true)
-          RANGE="${PREV:+$PREV..}HEAD"
-          BULLETS=$(git log "$RANGE" --pretty=format:"- %s" \
-            | grep -v "chore: release" | grep -v -- "- Merge " || true)
-          [ -n "$BULLETS" ] || BULLETS="- Manutenzione e correzioni / Maintenance and fixes"
-          cat > release_body.md <<EOF
-          > **Bozza:** pubblica la release per avviare la build e allegare \`Colophon.apk\` + \`SHA256SUMS.txt\`.
+          export VERSION
+          node --input-type=module -e '
+            import { writeFileSync } from "node:fs";
+            import { execSync } from "node:child_process";
+            const version = (process.env.VERSION || "").trim() || "sconosciuta";
+            let prev = "";
+            try { prev = execSync("git tag --sort=-v:refname | head -1", { encoding: "utf8" }).trim(); } catch {}
+            const range = prev ? prev + "..HEAD" : "HEAD";
+            let subjects = [];
+            try {
+              subjects = execSync("git log " + range + " --pretty=format:%s", { encoding: "utf8" })
+                .split("\n").map((s) => s.trim()).filter(Boolean);
+            } catch {}
+            const TYPES = ["feat", "fix", "perf", "docs", "chore", "ci", "refactor", "test", "build", "style"];
+            const parse = (s) => {
+              const c = s.indexOf(":");
+              if (c <= 0 || c > 40) return { type: "", subject: s };
+              let head = s.slice(0, c);
+              if (head.endsWith("!")) head = head.slice(0, -1);
+              const p = head.indexOf("(");
+              if (p >= 0) {
+                if (!head.endsWith(")")) return { type: "", subject: s };
+                head = head.slice(0, p);
+              }
+              if (!/^[a-z]+$/.test(head)) return { type: "", subject: s };
+              return { type: head.toLowerCase(), subject: s.slice(c + 1).trim() };
+            };
+            const parsed = subjects.map(parse)
+              .filter((x) => !(x.type === "chore" && /^release\b/i.test(x.subject)))
+              .filter((x) => !/^merge\b/i.test(x.subject));
+            const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+            const CATS = [
+              ["feat", "New features", "Nuove funzionalità"],
+              ["fix", "Fixes", "Correzioni"],
+              ["perf", "Performance", "Prestazioni"],
+              ["docs", "Documentation", "Documentazione"]
+            ];
+            const groups = CATS.map(([t, en, it]) => ({
+              en: en,
+              it: it,
+              items: parsed.filter((x) => x.type === t).map((x) => cap(x.subject))
+            }));
+            const rest = parsed.filter((x) => !CATS.some(([t]) => x.type === t)).map((x) => cap(x.subject));
+            if (rest.length) groups.push({ en: "Other changes", it: "Altre modifiche", items: rest });
+            let en = "";
+            let it = "";
+            for (const g of groups) {
+              if (!g.items.length) continue;
+              const bullets = g.items.map((x) => "- " + x).join("\n") + "\n\n";
+              en += "#### " + g.en + "\n\n" + bullets;
+              it += "#### " + g.it + "\n\n" + bullets;
+            }
+            if (!en) {
+              en = "- Maintenance and fixes\n\n";
+              it = "- Manutenzione e correzioni\n\n";
+            }
+            const body =
+              "> **Draft:** publish the release to start the build and attach `Colophon.apk` + `SHA256SUMS.txt`.\n" +
+              "> **Bozza:** pubblica la release per avviare la build e allegare `Colophon.apk` + `SHA256SUMS.txt`.\n\n" +
+              "## Colophon " + version + "\n\n" +
+              "### 🇬🇧 English\n\n" +
+              "<!-- I bullet arrivano dai messaggi di commit (in italiano): traduci o adatta la sezione EN prima di pubblicare. -->\n\n" +
+              en +
+              "### 🇮🇹 Italiano\n\n" +
+              it;
+            writeFileSync("release_body.md", body);
+            console.log("release_body.md scritto (" + parsed.length + " commit)");
+          '
 
-          ## Colophon $VERSION
-
-          ### EN
-          $BULLETS
-
-          ### IT
-          $BULLETS
-          EOF
       - name: Commit, tag e push
         env:
           VERSION: ${{ steps.ver_out.outputs.version }}
