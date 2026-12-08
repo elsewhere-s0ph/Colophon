@@ -67,8 +67,10 @@ jobs:
       - run: node scripts/gen-android-icons.mjs
       - name: Versione di push
         run: |
-          echo "APP_VERSION_NAME=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
-          echo "APP_VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
+          V=$(node -p "require('./package.json').version")
+          echo "APP_VERSION_NAME=$V" >> "$GITHUB_ENV"
+          IFS='.' read -r MA MI PA <<< "$V"
+          echo "APP_VERSION_CODE=$((MA * 10000 + MI * 100 + PA))" >> "$GITHUB_ENV"
       - name: Ricostruisci il keystore
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

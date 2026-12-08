@@ -65,8 +65,10 @@ jobs:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           [ -n "$TAG" ] || { echo "::error::tag mancante"; exit 1; }
-          echo "APP_VERSION_NAME=${TAG#v}" >> "$GITHUB_ENV"
-          echo "APP_VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
+          V=${TAG#v}
+          echo "APP_VERSION_NAME=$V" >> "$GITHUB_ENV"
+          IFS='.' read -r MA MI PA <<< "$V"
+          echo "APP_VERSION_CODE=$((MA * 10000 + MI * 100 + PA))" >> "$GITHUB_ENV"
           echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
       - name: Ricostruisci il keystore
         env:
