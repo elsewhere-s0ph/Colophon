@@ -1,5 +1,6 @@
 package studio.littleelsewhere.colophon;
 
+import android.app.Activity;
 import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
@@ -55,8 +56,9 @@ public class SelfUpdatePlugin extends Plugin {
 
   @PluginMethod
   public void canInstall(PluginCall call) {
+    // canRequestPackageInstalls() sta su PackageManager, non su Context (API 26+)
     boolean ok = Build.VERSION.SDK_INT < Build.VERSION_CODES.O
-      || getContext().canRequestPackageInstalls();
+      || getContext().getPackageManager().canRequestPackageInstalls();
     JSObject o = new JSObject();
     o.put("can", ok);
     call.resolve(o);
@@ -73,13 +75,17 @@ public class SelfUpdatePlugin extends Plugin {
     call.resolve();
   }
 
+  // Notifiche (API 33+): Activity.requestPermissions è puro Android, non dipende
+  // dalle firme di Capacitor che cambiano tra versioni.
   @PluginMethod
   public void requestNotificationPermission(PluginCall call) {
     if (Build.VERSION.SDK_INT >= 33) {
-      requestAllPermissions(call, new String[]{"android.permission.POST_NOTIFICATIONS"});
-    } else {
-      call.resolve();
+      Activity activity = getBridge() != null ? getBridge().getActivity() : null;
+      if (activity != null) {
+        activity.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1002);
+      }
     }
+    call.resolve();
   }
 
   @PluginMethod
