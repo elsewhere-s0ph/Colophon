@@ -73,8 +73,11 @@ check(html.includes("og:image"), "social card (og:image)");
 
 // 5. Service worker
 console.log("— service worker —");
+// Nota: build.sh fa sed -i sul sorgente, quindi dopo la build il sorgente
+// contiene già l'impronta al posto del segnaposto: accettiamo entrambi.
 const sw = read("sw.js");
-check(sw.includes("__BUILD__"), "timbro __BUILD__ presente nel sorgente (sostituito da build.sh)");
+check(sw.includes("__BUILD__") || /var BUILD = "[0-9a-f]{8}"/.test(sw),
+  "timbro di build nel sorgente (segnaposto __BUILD__ o impronta scritta da build.sh)");
 check(sw.includes('"activate"') && sw.includes("caches.delete"), "pulizia cache vecchie in activate");
 const core = sw.match(/var CORE = \[([\s\S]*?)\];/);
 if (core) {
@@ -103,7 +106,10 @@ for (const f of [
 ]) check(existsSync(join("dist", f)), "dist/ contiene " + f);
 const distSw = read(join("dist", "sw.js"));
 check(distSw.length > 0 && !distSw.includes("__BUILD__"), "timbro __BUILD__ sostituito in dist/sw.js");
-check(distSw.length > 0 && /colophon-[0-9a-f]{8}/.test(distSw), "cache di dist/sw.js nominata con l'impronta");
+// Il nome cache è costruito a runtime ("colophon-" + BUILD): nel testo del file
+// l'impronta sta in var BUILD = "<hash>", non accanto a "colophon-".
+check(distSw.length > 0 && /var BUILD = "[0-9a-f]{8}"/.test(distSw),
+  "dist/sw.js con l'impronta di build (var BUILD = hash a 8 caratteri)");
 
 // 8. Residui obsoleti
 console.log("— residui —");

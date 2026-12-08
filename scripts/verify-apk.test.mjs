@@ -1,7 +1,8 @@
 // Test di regressione del gate verify-apk.mjs (node --test).
-// Costruisce APK-fixture in memoria: ZIP writer minimale (entry stored, senza CRC,
-// che il gate non verifica) con AndroidManifest.xml come testo piano (il gate lo
-// legge via rawStrings quando non è AXML binario).
+// Costruisce APK-fixture in memoria: ZIP writer minimale (entry stored, CRC a
+// zero: il gate non lo verifica, ma i campi devono rispettare il layout
+// standard a offset fissi) con AndroidManifest.xml come testo piano (il gate
+// lo legge via rawStrings quando non è AXML binario).
 // Il gate risolve il percorso con join(cwd, argv[2]): si lancia con cwd = cartella
 // fixture e nome file RELATIVO.
 import { test } from "node:test";
@@ -22,12 +23,14 @@ function zipStore(files) {
     const name = Buffer.from(f.name);
     const local = Buffer.concat([
       u32(0x04034b50), u16(20), u16(0), u16(0), u16(0), u16(0),
+      u32(0), // CRC32 a zero: campo obbligatorio nel layout standard (offset 14)
       u32(f.data.length), u32(f.data.length), u16(name.length), u16(0),
       name, f.data
     ]);
     locals.push(local);
     const central = Buffer.concat([
       u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(0), u16(0),
+      u32(0), // CRC32 a zero: campo obbligatorio nel layout standard (offset 16)
       u32(f.data.length), u32(f.data.length), u16(name.length),
       u16(0), u16(0), u16(0), u16(0), u32(0), u32(off),
       name
