@@ -75,8 +75,8 @@ public class SelfUpdatePlugin extends Plugin {
     call.resolve();
   }
 
-  // Notifiche (API 33+): Activity.requestPermissions è puro Android, non dipende
-  // dalle firme di Capacitor che cambiano tra versioni.
+  // Notifiche (API 33+): Activity.requestPermissions è puro Android, non
+  // dipende dalle firme di Capacitor che cambiano tra versioni.
   @PluginMethod
   public void requestNotificationPermission(PluginCall call) {
     if (Build.VERSION.SDK_INT >= 33) {
@@ -100,16 +100,6 @@ public class SelfUpdatePlugin extends Plugin {
       call.resolve();
     } catch (Exception e) {
       call.reject("schedulazione non riuscita: " + e.getMessage());
-    }
-  }
-
-  @PluginMethod
-  public void cancelBackgroundChecks(PluginCall call) {
-    try {
-      WorkManager.getInstance(getContext()).cancelUniqueWork("colophon_update_check");
-      call.resolve();
-    } catch (Exception e) {
-      call.reject("annullamento non riuscito: " + e.getMessage());
     }
   }
 
