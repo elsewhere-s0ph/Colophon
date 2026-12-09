@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
     launchIntent = getIntent();
     registerPlugin(ShareReceiverPlugin.class);
     registerPlugin(SelfUpdatePlugin.class);
+    registerPlugin(DownloadsPlugin.class);
     super.onCreate(savedInstanceState);
     handleUpdateIntent(getIntent());
   }

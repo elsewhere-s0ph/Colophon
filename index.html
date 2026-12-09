@@ -868,6 +868,24 @@ summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;bor
 
 <script src="lib/jszip.min.js"></script>
 <script>
+/* Ponte nativo: in app Android abilita window.claude.use("downloads"), che saveFile()
+   usa per salvare EPUB e backup nella cartella Download senza passare dal browser. */
+(function () {
+  try {
+    if (!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return;
+    window.claude = { use: async function (name) {
+      if (name !== "downloads") return null;
+      var P = window.Capacitor.Plugins && window.Capacitor.Plugins.Downloads;
+      if (!P) return null;
+      return { save: async function (o) {
+        var b64 = o.data;
+        if (o.data instanceof Blob) b64 = await new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(",")[1] || ""); }; fr.onerror = rej; fr.readAsDataURL(o.data); });
+        else if (typeof o.data === "string") b64 = btoa(unescape(encodeURIComponent(o.data)));
+        return await P.save({ filename: o.filename, data: b64 });
+      } };
+    } };
+  } catch (e) {}
+})();
 (function () {
   var DC = "http://purl.org/dc/elements/1.1/", OPF = "http://www.idpf.org/2007/opf";
   var $ = function (id) { return document.getElementById(id); };
