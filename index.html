@@ -119,6 +119,7 @@ label.drop{margin:0;font-weight:400}
 /* --- libro --- */
 .book{display:none;margin-top:14px;animation:rise .5s var(--ease2) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes riseMsg{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
 .head,.card{background:var(--md-sc-low);border-radius:32px}
 .head{display:flex;gap:18px;align-items:flex-start;padding:18px}
 .card{padding:6px 20px 22px;margin-top:12px}
@@ -310,7 +311,7 @@ summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;bor
 .savebar .btn{min-height:56px}
 .btn.round{padding:0;width:56px;flex:0 0 56px}
 .savebar .btn:first-child{flex:1 1 auto;font-size:1rem}
-.msg{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:max-content;max-width:min(92vw,560px);margin:0;min-height:0;text-align:left;padding:14px 20px;border-radius:18px;background:var(--md-inverse-surface);color:var(--md-inverse-on-surface);font-size:.9375rem;box-shadow:var(--shadow3);animation:rise .35s var(--ease) both}
+.msg{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:max-content;max-width:min(92vw,560px);margin:0;min-height:0;text-align:left;padding:14px 20px;border-radius:18px;background:var(--md-inverse-surface);color:var(--md-inverse-on-surface);font-size:.9375rem;box-shadow:var(--shadow3);animation:riseMsg .35s var(--ease) both}
 .msg:empty{display:none}
 .upd{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:14px;width:max-content;max-width:min(92vw,560px);padding:10px 10px 10px 20px;border-radius:18px;background:var(--md-inverse-surface);color:var(--md-inverse-on-surface,#fff);box-shadow:0 4px 16px rgba(0,0,0,.3)}
 .upd.on{display:flex}
@@ -881,7 +882,11 @@ summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;bor
         var b64 = o.data;
         if (o.data instanceof Blob) b64 = await new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(",")[1] || ""); }; fr.onerror = rej; fr.readAsDataURL(o.data); });
         else if (typeof o.data === "string") b64 = btoa(unescape(encodeURIComponent(o.data)));
-        return await P.save({ filename: o.filename, data: b64 });
+        return await P.save({ filename: o.filename, data: b64 }).catch(function (err) {
+          var m = (err && err.message) || "";
+          if (/annullat|cancel/i.test(m)) { var e = new Error("annullato"); e.code = "declined"; throw e; }
+          throw err;
+        });
       } };
     } };
   } catch (e) {}
@@ -4196,7 +4201,7 @@ summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;bor
       var data = { app: "Colophon", format: 1, version: APP_VERSION, date: new Date().toISOString(), settings: { lang: langPref(), theme: themePref() }, presets: presets(), ignored: ignored() };
       var r = await saveFile(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }), "colophon-impostazioni-" + data.date.slice(0, 10) + ".json");
       inMsg("in-bmsg", r && r.path ? TF("Backup salvato in {0}.", r.path) : T("Backup salvato."));
-    } catch (e) { inMsg("in-bmsg", T("Non riesco a salvare il backup."), true); }
+    } catch (e) { if (e && e.code === "declined") { inMsg("in-bmsg", T("Salvataggio annullato.")); return; } inMsg("in-bmsg", T("Non riesco a salvare il backup."), true); }
   });
   $("in-imp").addEventListener("click", function () { $("in-file").click(); });
   $("in-file").addEventListener("change", async function () {

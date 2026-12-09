@@ -1,10 +1,13 @@
 package studio.littleelsewhere.colophon;
 
+import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.util.Base64;
 
@@ -18,12 +21,17 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 
-// Plugin "Downloads": salva in Download i file che l'app produce (EPUB, DOCX,
-// backup JSON). Su Android 10+ usa MediaStore (nessun permesso richiesto: i
-// file inseriti da una app in Downloads tramite MediaStore le appartengono).
-// Su Android 9 e precedenti scrive nella cartella esterna riservata all'app.
+// Plugin "Downloads": salva i file prodotti dall'app (EPUB, DOCX, backup JSON).
+// save() apre il selettore di sistema (ACTION_CREATE_DOCUMENT): l'utente sceglie
+// nome e cartella e non serve alcun permesso (Storage Access Framework). Se il
+// selettore non è disponibile c'è il ripiego silenzioso: MediaStore in
+// Download/Colophon/ su Android 10+, cartella esterna dell'app prima.
 @CapacitorPlugin(name = "Downloads")
 public class DownloadsPlugin extends Plugin {
+
+  private static final int REQ_SAVE = 6001;
+  private byte[] pendingBytes;
+  private PluginCall pendingCall;
 
   private static String mimeOf(String name) {
     String n = name.toLowerCase();
@@ -52,6 +60,68 @@ public class DownloadsPlugin extends Plugin {
     byte[] bytes;
     try { bytes = Base64.decode(data, Base64.DEFAULT); }
     catch (Exception e) { call.reject("contenuto non valido (base64): " + e.getMessage()); return; }
+
+    // 1) selettore di sistema: l'utente sceglie nome e cartella
+    try {
+      Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+      i.addCategory(Intent.CATEGORY_OPENABLE);
+      i.setType(mimeOf(name));
+      i.putExtra(Intent.EXTRA_TITLE, name);
+      if (Build.VERSION.SDK_INT >= 26) {
+        try {
+          Uri start = DocumentsContract.buildDocumentUri(
+            "com.android.externalstorage.documents", "primary:Download/Colophon");
+          i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, start);
+        } catch (Exception ignored) { }
+      }
+      pendingBytes = bytes;
+      pendingCall = call;
+      saveCall(call);
+      bridge.startActivityForResult(this, i, REQ_SAVE);
+      return;
+    } catch (Exception ignored) {
+      pendingBytes = null;
+      pendingCall = null;
+    }
+
+    // 2) ripiego: salvataggio silenzioso
+    saveSilently(call, name, bytes);
+  }
+
+  @Override
+  protected void handleOnActivityResult(int requestCode, int resultCode, Intent data) {
+    super.handleOnActivityResult(requestCode, resultCode, data);
+    if (requestCode != REQ_SAVE) return;
+    PluginCall call = pendingCall;
+    byte[] bytes = pendingBytes;
+    pendingCall = null;
+    pendingBytes = null;
+    if (call == null) return;
+    if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
+      call.reject("salvataggio annullato");
+      releaseCall(call);
+      return;
+    }
+    Uri uri = data.getData();
+    try {
+      OutputStream os = getContext().getContentResolver().openOutputStream(uri);
+      if (os == null) throw new Exception("flusso di scrittura non disponibile");
+      os.write(bytes);
+      os.flush();
+      os.close();
+      JSObject r = new JSObject();
+      r.put("uri", uri.toString());
+      String p = uri.getLastPathSegment();
+      r.put("path", p == null ? uri.toString() : p);
+      call.resolve(r);
+    } catch (Exception e) {
+      call.reject("salvataggio non riuscito: " + e.getMessage());
+    } finally {
+      releaseCall(call);
+    }
+  }
+
+  private void saveSilently(PluginCall call, String name, byte[] bytes) {
     try {
       if (Build.VERSION.SDK_INT >= 29) {
         ContentResolver cr = getContext().getContentResolver();
