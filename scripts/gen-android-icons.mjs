@@ -1,25 +1,24 @@
 // Icone launcher adaptive per Colophon (richiede sharp, in devDependencies).
 // Sorgenti nella root della PWA (Colophon non usa public/):
 //   icon-maskable-512.png  — icona chiara (giorno, safe-area maskable)
-//   icon-512.png           — icona scura (notte)
-//   icon.svg               — glyph per "themed icons" (opzionale)
-// Genera in android/app/src/main/res/: mipmap legacy, adaptive day/night, monochrome.
+//   icon-512.png           — icona scura (notte, usata per il colore night)
 //
-// Adaptive icons (API 26+): ogni layer è 108dp ma il launcher mostra solo il
-// 66% centrale e il mask (cerchio, squircle) taglia ancora i bordi. Mettere
-// l'opera intera nel layer background la fa risultare "zoomata": l'opera va
-// ridotta e centrata nel FOREGROUND (qui all'82% del layer, come l'icona
-// background del colore del bordo dell'opera stessa, così si fonde senza cornice.
+// Schema IDENTICO al template Capacitor / @capacitorassets (provato su ogni
+// dispositivo):
+//   background = @color/ic_launcher_background (values + values-night)
+//   foreground = @mipmap/ic_launcher_foreground (PNG per densità, opera all 82%)
+//   legacy     = mipmap-*/ic_launcher.png + ic_launcher_round.png (opera intera)
+// La versione precedente (layer bitmap in drawable-* e drawable-night-* +
+// <monochrome>) ha prodotto icona BIANCA su Pixel 9 Pro XL nella v2.1.0:
+// quei layer non sono più generati e i file vecchi vengono rimossi.
 import sharp from "sharp";
-import { mkdirSync, existsSync, writeFileSync } from "node:fs";
+import { mkdirSync, existsSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 const LIGHT_SRC = "icon-maskable-512.png";
 const DARK_SRC = "icon-512.png";
-const MONO_SRC = "icon.svg";
 const RES = "android/app/src/main/res";
-const FG_SCALE = 0.82; // come il ritaglio maskable della PWA (~80% dell\'opera visibile nel launcher)
-const MONO_SCALE = 0.66; // il glyph monochrome resta dentro la safe zone
+const FG_SCALE = 0.82; // come il ritaglio maskable della PWA (~80% dell opera nel launcher)
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
 
 let light = existsSync(LIGHT_SRC) ? LIGHT_SRC : DARK_SRC;
@@ -28,11 +27,20 @@ if (!existsSync(light)) {
   console.error("::error::nessuna sorgente icona trovata (icon-maskable-512.png / icon-512.png)");
   process.exit(1);
 }
-const hasMono = existsSync(MONO_SRC);
-if (!hasMono) console.log("WARN: " + MONO_SRC + " assente, themed icons disattivate");
 
 const LEGACY = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
-const ADAPTIVE = { mdpi: 108, hdpi: 162, xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 };
+const DENSITIES = { mdpi: 108, hdpi: 162, xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 };
+
+// Pulizia dei layer bitmap delle generazioni precedenti: se restano in res/,
+// aapt2 li compila ma nessun XML li usa.
+for (const [d] of Object.entries(DENSITIES)) {
+  for (const dir of ["drawable-" + d, "drawable-night-" + d]) {
+    for (const f of ["ic_launcher_background.png", "ic_launcher_foreground.png", "ic_launcher_monochrome.png"]) {
+      rmSync(join(RES, dir, f), { force: true });
+    }
+  }
+  rmSync(join(RES, "drawable-night-" + d), { force: true, recursive: true });
+}
 
 function circleMask(s) {
   return Buffer.from(
@@ -41,8 +49,8 @@ function circleMask(s) {
   );
 }
 
-// Colore del bordo dell'opera (striscia a metà del lato sinistro): diventa il
-// background del layer adaptive, così l'opera rimpicciolita non mostra cornice.
+// Colore del bordo dell opera (striscia a metà del lato sinistro): diventa il
+// colore di background del layer adaptive, così l opera rimpicciolita non mostra cornice.
 async function edgeColor(src) {
   try {
     const meta = await sharp(src).metadata();
@@ -52,18 +60,19 @@ async function edgeColor(src) {
     const st = await sharp(src)
       .extract({ left: 0, top: Math.round((H - h) / 2), width: w, height: h })
       .stats();
-    return { ...st.dominant, alpha: 1 };
+    return { r: st.dominant.r, g: st.dominant.g, b: st.dominant.b };
   } catch {
-    return { r: 245, g: 242, b: 235, alpha: 1 };
+    return { r: 245, g: 242, b: 235 };
   }
 }
 
-async function solidPng(s, color, file) {
-  await sharp({ create: { width: s, height: s, channels: 4, background: color } })
-    .png().toFile(file);
-}
+const hex = (c) => "#" + [c.r, c.g, c.b]
+  .map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0"))
+  .join("");
 
-// Opera ridotta e centrata sul layer, con bordo trasparente
+// Opera ridotta e centrata sul layer, con bordo trasparente.
+// Self-check: un foreground tutto trasparente produce l icona bianca del bug v2.1.0,
+// quindi la build deve fallire invece di spedire un icona rotta.
 async function foregroundPng(src, s, file) {
   const fg = Math.round(s * FG_SCALE);
   const pad = Math.max(0, Math.floor((s - fg) / 2));
@@ -71,6 +80,11 @@ async function foregroundPng(src, s, file) {
   await sharp(src).resize(fg, fg, { fit: "contain", background: TRANSPARENT })
     .extend({ top: pad, bottom: rest, left: pad, right: rest, background: TRANSPARENT })
     .png().toFile(file);
+  const st = await sharp(file).stats();
+  const alpha = st.channels[3];
+  if (!alpha || alpha.mean <= 0.5) {
+    throw new Error("::error::foreground vuoto/trasparente: " + file);
+  }
 }
 
 // Legacy: launcher Android < 8 (opera intera, full-bleed: qui il mask non taglia)
@@ -83,37 +97,29 @@ for (const [d, s] of Object.entries(LEGACY)) {
     .toFile(join(dir, "ic_launcher_round.png"));
 }
 
-// Adaptive: giorno e notte, background = colore del bordo, foreground = opera al 66%
+// Adaptive: colore di background (giorno/notte) + foreground in mipmap
 const LIGHT_BG = await edgeColor(light);
 const DARK_BG = await edgeColor(dark);
-for (const [d, s] of Object.entries(ADAPTIVE)) {
-  const dayDir = join(RES, "drawable-" + d);
-  const nightDir = join(RES, "drawable-night-" + d);
-  mkdirSync(dayDir, { recursive: true });
-  mkdirSync(nightDir, { recursive: true });
-  await solidPng(s, LIGHT_BG, join(dayDir, "ic_launcher_background.png"));
-  await solidPng(s, DARK_BG, join(nightDir, "ic_launcher_background.png"));
-  await foregroundPng(light, s, join(dayDir, "ic_launcher_foreground.png"));
-  await foregroundPng(dark, s, join(nightDir, "ic_launcher_foreground.png"));
-  if (hasMono) {
-    // Il glyph monocromo sta anche lui dentro la zona visibile, non a tutto layer
-    const fg = Math.round(s * MONO_SCALE);
-    const pad = Math.max(0, Math.floor((s - fg) / 2));
-    const rest = s - fg - pad;
-    await sharp(MONO_SRC, { density: 300 })
-      .resize(fg, fg, { fit: "contain", background: TRANSPARENT })
-      .extend({ top: pad, bottom: rest, left: pad, right: rest, background: TRANSPARENT })
-      .png().toFile(join(dayDir, "ic_launcher_monochrome.png"));
-  }
+mkdirSync(join(RES, "values"), { recursive: true });
+writeFileSync(join(RES, "values", "ic_launcher_background.xml"),
+  `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${hex(LIGHT_BG)}</color>\n</resources>\n`);
+mkdirSync(join(RES, "values-night"), { recursive: true });
+writeFileSync(join(RES, "values-night", "ic_launcher_background.xml"),
+  `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">${hex(DARK_BG)}</color>\n</resources>\n`);
+for (const [d, s] of Object.entries(DENSITIES)) {
+  const dir = join(RES, "mipmap-" + d);
+  mkdirSync(dir, { recursive: true });
+  await foregroundPng(light, s, join(dir, "ic_launcher_foreground.png"));
 }
 
-const mono = hasMono ? `    <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>\n` : "";
+// XML adaptive-icon: struttura identica a quella del template Capacitor.
+// Niente <monochrome>: era l elemento non standard e con esso l icona
+// risultava bianca su Pixel; si potrà riaggiungere in seguito con un vector.
 const ADAPTIVE_XML =
   `<?xml version="1.0" encoding="utf-8"?>\n` +
   `<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n` +
-  `    <background android:drawable="@drawable/ic_launcher_background"/>\n` +
-  `    <foreground android:drawable="@drawable/ic_launcher_foreground"/>\n` +
-  mono +
+  `    <background android:drawable="@color/ic_launcher_background"/>\n` +
+  `    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n` +
   `</adaptive-icon>\n`;
 
 const anydpi = join(RES, "mipmap-anydpi-v26");
@@ -121,4 +127,4 @@ mkdirSync(anydpi, { recursive: true });
 writeFileSync(join(anydpi, "ic_launcher.xml"), ADAPTIVE_XML);
 writeFileSync(join(anydpi, "ic_launcher_round.xml"), ADAPTIVE_XML);
 
-console.log("Icone launcher generate in " + RES + " (light: " + light + ", dark: " + dark + ", mono: " + hasMono + ")");
+console.log("Icone launcher generate in " + RES + " (bg " + hex(LIGHT_BG) + " / " + hex(DARK_BG) + ", foreground " + FG_SCALE + ")");
