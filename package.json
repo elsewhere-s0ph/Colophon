@@ -1,6 +1,6 @@
 {
   "name": "colophon",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "private": true,
   "type": "module",
   "description": "Colophon: editor EPUB nel browser (PWA) + app Android via Capacitor",
