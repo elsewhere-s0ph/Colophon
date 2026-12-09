@@ -10,7 +10,7 @@ Colophon modifica i tuoi EPUB direttamente nel browser: **i libri non vengono ca
 
 ### Cosa viene salvato sul tuo dispositivo
 
-- La lingua scelta (memoria locale del browser).
+- La lingua e il tema scelti, i preset di stile e le parole ignorate dal correttore (memoria locale del browser).
 - I file dell'app, per farla funzionare anche senza internet (cache del browser).
 
 Puoi cancellarli in qualsiasi momento dalle impostazioni del browser.
@@ -35,7 +35,7 @@ Il controllo ortografico, l'ottimizzazione delle immagini e tutte le altre funzi
 
 Per domande o richieste sui dati: littlelsewhere@outlook.com
 
-Ultimo aggiornamento: 30 novembre 2026
+Ultimo aggiornamento: 8 dicembre 2026
 
 ---
 
@@ -47,7 +47,7 @@ Colophon edits your EPUB files right in your browser: **your books are never upl
 
 ### What is stored on your device
 
-- Your chosen language (browser local storage).
+- Your chosen language and theme, your style presets and the words ignored by the spell checker (browser local storage).
 - The app files, so it also works offline (browser cache).
 
 You can delete them at any time from your browser settings.
@@ -72,4 +72,4 @@ Spell checking, image optimization and all other features run only on your devic
 
 For questions or data requests: littlelsewhere@outlook.com
 
-Last updated: November 30, 2026
+Last updated: December 8, 2026

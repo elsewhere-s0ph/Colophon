@@ -157,7 +157,8 @@ Everything happens on your device, also offline: no file is uploaded. Any format
 - **Summary before saving:** every change is listed and can be excluded individually
 - **Undo all:** one tap takes the book and the options back to how they were when opened
 - **Material 3 Expressive** interface: soft animated shapes, tonal colors generated from a single seed color, switches, pill buttons and built-in Google Material Symbols icons (work offline)
-- Automatic light and dark theme, designed for phones, tablets and desktops
+- Light and dark theme, automatic or chosen by hand, designed for phones, tablets and desktops
+- **FAQ and app info** inside the app, with language and theme choice, version, and a **settings backup** (style presets, ignored words, language and theme) you can export and import
 - Installable and usable offline (except online lookup)
 
 ### Known limitations
@@ -294,7 +295,8 @@ Tutto avviene sul tuo dispositivo, anche offline: nessun file viene caricato. Og
 - **Riepilogo prima del salvataggio:** ogni modifica è elencata e si può escludere singolarmente
 - **Annulla tutto:** un tocco riporta il libro e le opzioni a come erano all'apertura
 - Interfaccia in stile **Material 3 Expressive**: forme morbide e animate, colori tonali generati da un unico colore di base, interruttori, pulsanti a pillola e icone Google Material Symbols incorporate (funzionano offline)
-- Tema chiaro e scuro automatico, adatta a telefono, tablet e computer
+- Tema chiaro e scuro, automatico o scelto a mano, adatta a telefono, tablet e computer
+- **Domande frequenti e info sull'app** dentro l'app, con scelta di lingua e tema, versione e **backup delle impostazioni** (preset di stile, parole ignorate, lingua e tema) da esportare e importare
 - Installabile e utilizzabile offline (tranne la ricerca online)
 
 ### Limiti noti
