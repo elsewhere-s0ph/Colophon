@@ -262,10 +262,14 @@ label.btn:not(.ghost){color:var(--md-on-primary)}
 .opt summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:14px;min-height:76px;padding:10px 0;font:600 1.0625rem/1.25 "Roboto Flex",system-ui,sans-serif;font-variation-settings:"wdth" 104,"opsz" 20;user-select:none}
 .opt summary::-webkit-details-marker{display:none}
 .opt summary>span:not(.si){flex:1 1 auto;min-width:0}
-.opt summary::after{content:"";flex:none;width:36px;height:36px;border-radius:50%;background:var(--md-sc-highest) var(--chev) center/24px no-repeat;transition:transform .4s var(--ease),background-color .2s}
-.opt[open] summary::after{transform:rotate(180deg);background-color:var(--md-secondary-container)}
-.opt summary:hover::after{background-color:var(--md-secondary-container)}
+.opt>summary::after{content:"";flex:none;width:36px;height:36px;border-radius:50%;background:var(--md-sc-highest) var(--chev) center/24px no-repeat;transition:transform .4s var(--ease),background-color .2s}
+.opt[open]>summary::after{transform:rotate(180deg);background-color:var(--md-secondary-container)}
+.opt>summary:hover::after{background-color:var(--md-secondary-container)}
 .opt[open]>*:not(summary){animation:dropin .35s var(--ease2) both}
+/* Niente evidenziaquando/tap-highlight blu sul tocco degli accordion; il focus ring resta per la tastiera */
+summary{-webkit-tap-highlight-color:transparent}
+summary:focus{outline:none}
+summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;border-radius:14px}
 @keyframes dropin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .si{width:48px;height:48px}
 .si svg{width:26px;height:26px;fill:currentColor;stroke:none}
