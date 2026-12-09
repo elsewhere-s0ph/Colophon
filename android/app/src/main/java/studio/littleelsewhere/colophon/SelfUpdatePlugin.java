@@ -104,6 +104,16 @@ public class SelfUpdatePlugin extends Plugin {
   }
 
   @PluginMethod
+  public void cancelBackgroundChecks(PluginCall call) {
+    try {
+      WorkManager.getInstance(getContext()).cancelUniqueWork("colophon_update_check");
+      call.resolve();
+    } catch (Exception e) {
+      call.reject("annullamento non riuscito: " + e.getMessage());
+    }
+  }
+
+  @PluginMethod
   public void consumeOpenUpdateFlag(PluginCall call) {
     android.content.SharedPreferences prefs =
       getContext().getSharedPreferences("colophon_update", Context.MODE_PRIVATE);
