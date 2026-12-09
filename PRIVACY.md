@@ -18,6 +18,7 @@ Puoi cancellarli in qualsiasi momento dalle impostazioni del browser.
 ### Quando l'app si collega a servizi esterni
 
 - **Cerca online** (solo se premi il pulsante): titolo, autore o ISBN cercati vengono inviati a Google Books e Open Library, che vedono anche il tuo indirizzo IP e trattano i dati secondo le proprie informative.
+- **Aggiornamenti dell'app Android** (solo nell'app nativa, quando premi «Controlla» o se attivi gli aggiornamenti in background): viene contattato GitHub per leggere l'ultima release e scaricare l'APK. Non viene inviato nulla di tuo, ma GitHub vede il tuo indirizzo IP.
 - **Hosting:** il sito è ospitato da Cloudflare, che registra i normali dati tecnici di accesso (ad esempio l'indirizzo IP) per far funzionare e proteggere il servizio.
 - **Link esterni:** i link a Ko-fi, a Little Elsewhere e alla pagina di presentazione di Colophon portano su altri siti, con le loro regole sulla privacy. Colophon non invia loro nulla finché non li apri.
 
@@ -55,6 +56,7 @@ You can delete them at any time from your browser settings.
 ### When the app contacts external services
 
 - **Online search** (only when you press the button): the title, author or ISBN you search for is sent to Google Books and Open Library, which also see your IP address and handle the data under their own policies.
+- **Android app updates** (native app only, when you press “Check” or turn on background updates): GitHub is contacted to read the latest release and download the APK. Nothing of yours is sent, but GitHub sees your IP address.
 - **Hosting:** the site is hosted by Cloudflare, which logs normal technical access data (such as the IP address) to run and protect the service.
 - **External links:** the links to Ko-fi, Little Elsewhere and the Colophon presentation page lead to other sites, with their own privacy rules. Colophon sends them nothing until you open them.
 

@@ -6,6 +6,10 @@
 # android, .github, .lighthouseci) che prima non esistevano e ora farebbero rumore
 # nell'impronta e rallenterebbero la CI.
 set -e
+# Versione dell'app: dal package.json (bump.yml la scrive) dentro index.html, PRIMA dell'impronta,
+# cosi' ogni release cambia la cache e la versione mostrata nelle Info.
+V=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' package.json | head -1)
+[ -n "$V" ] && sed -i "s/__APP_VERSION__/$V/" index.html
 H=$(find . -type f \( -name '*.html' -o -name '*.js' -o -name '*.webmanifest' -o -name '*.png' -o -name '*.svg' -o -name '*.woff2' -o -name '*.aff' -o -name '*.dic' \) \
   ! -name 'sw.js' ! -path './docs/*' ! -path './logo-alternativi/*' ! -path './.git/*' \
   ! -path './node_modules/*' ! -path './dist/*' ! -path './android/*' ! -path './.github/*' ! -path './.lighthouseci/*' \
