@@ -11,10 +11,13 @@ import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.util.Base64;
 
+import androidx.activity.result.ActivityResult;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.io.File;
@@ -26,12 +29,13 @@ import java.io.OutputStream;
 // nome e cartella e non serve alcun permesso (Storage Access Framework). Se il
 // selettore non è disponibile c'è il ripiego silenzioso: MediaStore in
 // Download/Colophon/ su Android 10+, cartella esterna dell'app prima.
+// Capacitor 6: il risultato dell'activity arriva nel metodo @ActivityCallback
+// "saveResult" (le vecchie API bridge.startActivityForResult/handleOnActivityResult
+// /releaseCall esistono solo fino a Capacitor 5 e non compilano sulla 6).
 @CapacitorPlugin(name = "Downloads")
 public class DownloadsPlugin extends Plugin {
 
-  private static final int REQ_SAVE = 6001;
   private byte[] pendingBytes;
-  private PluginCall pendingCall;
 
   private static String mimeOf(String name) {
     String n = name.toLowerCase();
@@ -75,31 +79,27 @@ public class DownloadsPlugin extends Plugin {
         } catch (Exception ignored) { }
       }
       pendingBytes = bytes;
-      pendingCall = call;
-      saveCall(call);
-      bridge.startActivityForResult(this, i, REQ_SAVE);
+      // Firma Capacitor 6: (PluginCall, Intent, nomeDelCallback @ActivityCallback)
+      startActivityForResult(call, i, "saveResult");
       return;
     } catch (Exception ignored) {
       pendingBytes = null;
-      pendingCall = null;
     }
 
     // 2) ripiego: salvataggio silenzioso
     saveSilently(call, name, bytes);
   }
 
-  @Override
-  protected void handleOnActivityResult(int requestCode, int resultCode, Intent data) {
-    super.handleOnActivityResult(requestCode, resultCode, data);
-    if (requestCode != REQ_SAVE) return;
-    PluginCall call = pendingCall;
-    byte[] bytes = pendingBytes;
-    pendingCall = null;
-    pendingBytes = null;
+  @ActivityCallback
+  private void saveResult(PluginCall call, ActivityResult result) {
     if (call == null) return;
+    byte[] bytes = pendingBytes;
+    pendingBytes = null;
+    if (bytes == null) { call.reject("contenuto non più disponibile"); return; }
+    int resultCode = result != null ? result.getResultCode() : Activity.RESULT_CANCELED;
+    Intent data = result != null ? result.getData() : null;
     if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
       call.reject("salvataggio annullato");
-      releaseCall(call);
       return;
     }
     Uri uri = data.getData();
@@ -116,8 +116,6 @@ public class DownloadsPlugin extends Plugin {
       call.resolve(r);
     } catch (Exception e) {
       call.reject("salvataggio non riuscito: " + e.getMessage());
-    } finally {
-      releaseCall(call);
     }
   }
 
