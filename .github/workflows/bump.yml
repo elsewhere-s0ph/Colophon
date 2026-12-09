@@ -38,8 +38,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          LAST=$(git tag --sort=-v:refname | head -1)
-          [ -n "$LAST" ] || { echo "::error::nessun tag esistente: fai prima un bump normale"; exit 1; }
+          LAST=$(gh release list --limit 100 --json tagName,isDraft --jq '.[] | select(.isDraft == false) | .tagName' | sort -V | tail -1)
+          [ -n "$LAST" ] || { echo "::error::nessuna release pubblicata: fai prima un bump normale"; exit 1; }
           echo "Rebuild di $LAST col codice corrente di main"
           gh workflow run release.yml --ref main -f tag="$LAST"
 
@@ -54,9 +54,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: "Calcola e scrivi la nuova versione (base: ultima release)"
+      - name: "Calcola e scrivi la nuova versione (base: ultima release pubblicata)"
         id: ver_out
         env:
+          GH_TOKEN: ${{ github.token }}
           KIND: ${{ inputs.kind }}
           MANUAL: ${{ inputs.version }}
         run: |
@@ -67,57 +68,67 @@ jobs:
             const manual = (process.env.MANUAL || "").trim();
             const kind = process.env.KIND || "patch";
             const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
-            // Normalizza "v2.0", "2", "2.1.3" in [2,0,0] ecc.
             const norm = (v) => {
               const n = String(v).trim().replace(/^v/i, "").split(".").map((x) => parseInt(x, 10) || 0);
               while (n.length < 3) n.push(0);
               return n.slice(0, 3);
             };
-            // Versione corrente: ultimo tag di release, non package.json (che
-            // resta indietro se una release e stata creata a mano). Vale il
-            // maggiore tra ultimo tag di versione e package.json.
-            const tags = execSync("git tag --list", { encoding: "utf8" })
-              .split("\n").map((t) => t.trim()).filter((t) => /^v?\d+(\.\d+)*$/i.test(t));
-            const tagMax = tags.map((t) => norm(t)).sort(cmp).pop();
-            const pkgParts = norm(pkg.version);
-            const curParts = !tagMax || cmp(pkgParts, tagMax) > 0 ? pkgParts : tagMax;
-            const cur = curParts.join(".");
+            // La base e il massimo tra le RELEASE PUBBLICATE su GitHub: i tag
+            // orfani di bump annullati e package.json non devono contare
+            // (bug visto: tag v2.2.1 orfano bloccava il bump a 2.1.1).
+            let rels = [];
+            try {
+              rels = JSON.parse(execSync("gh release list --limit 100 --json tagName,isDraft", { encoding: "utf8" }));
+            } catch {}
+            const pub = rels
+              .filter((r) => !r.isDraft)
+              .map((r) => ({ name: String(r.tagName), v: norm(r.tagName) }))
+              .sort((a, b) => cmp(a.v, b.v));
+            const lastRel = pub.length ? pub[pub.length - 1] : null;
+            const baseParts = lastRel ? lastRel.v : norm(pkg.version);
+            const base = baseParts.join(".");
             let next;
             if (manual) {
               if (!/^v?\d+(\.\d+){0,2}$/i.test(manual)) {
                 console.error("::error::versione manuale non valida: " + manual); process.exit(1);
               }
               const m = norm(manual);
-              if (cmp(m, curParts) <= 0) {
-                console.error("::error::la versione manuale (" + m.join(".") + ") deve essere maggiore di " + cur);
+              if (cmp(m, baseParts) <= 0) {
+                console.error("::error::la versione manuale (" + m.join(".") + ") deve essere maggiore di " + base);
                 process.exit(1);
               }
               next = m.join(".");
             } else if (kind === "major") {
-              next = (curParts[0] + 1) + ".0.0";
+              next = (baseParts[0] + 1) + ".0.0";
             } else if (kind === "minor") {
-              next = curParts[0] + "." + (curParts[1] + 1) + ".0";
+              next = baseParts[0] + "." + (baseParts[1] + 1) + ".0";
             } else {
-              next = curParts[0] + "." + curParts[1] + "." + (curParts[2] + 1);
+              next = baseParts[0] + "." + baseParts[1] + "." + (baseParts[2] + 1);
             }
             pkg.version = next;
             writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
             appendFileSync(process.env.GITHUB_OUTPUT, "version=" + next + "\n");
-            console.log("ultima release: " + (tagMax ? tagMax.join(".") : "nessuna") + " - package.json: " + pkgParts.join("."));
-            console.log("versione: " + cur + " -> " + next);
+            appendFileSync(process.env.GITHUB_OUTPUT, "prev_tag=" + (lastRel ? lastRel.name : "") + "\n");
+            console.log("ultima release pubblicata: " + (lastRel ? lastRel.name : "nessuna") + " - package.json: " + next);
+            console.log("versione: " + base + " -> " + next);
           '
+
       - name: Changelog dai commit (bilingue, EN prima)
         env:
           VERSION: ${{ steps.ver_out.outputs.version }}
+          PREV_TAG: ${{ steps.ver_out.outputs.prev_tag }}
         run: |
           VERSION="${VERSION:-sconosciuta}"
           export VERSION
+          export PREV_TAG
           node --input-type=module -e '
             import { writeFileSync } from "node:fs";
             import { execSync } from "node:child_process";
             const version = (process.env.VERSION || "").trim() || "sconosciuta";
-            let prev = "";
-            try { prev = execSync("git tag --sort=-v:refname | head -1", { encoding: "utf8" }).trim(); } catch {}
+            let prev = (process.env.PREV_TAG || "").trim();
+            if (!prev) {
+              try { prev = execSync("git tag --sort=-v:refname | head -1", { encoding: "utf8" }).trim(); } catch {}
+            }
             const range = prev ? prev + "..HEAD" : "HEAD";
             let subjects = [];
             try {
