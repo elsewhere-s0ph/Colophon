@@ -8,7 +8,7 @@
 // Adaptive icons (API 26+): ogni layer è 108dp ma il launcher mostra solo il
 // 66% centrale e il mask (cerchio, squircle) taglia ancora i bordi. Mettere
 // l'opera intera nel layer background la fa risultare "zoomata": l'opera va
-// ridotta (qui al 66% del layer) e centrata nel FOREGROUND, sopra un
+// ridotta e centrata nel FOREGROUND (qui all'82% del layer, come l'icona
 // background del colore del bordo dell'opera stessa, così si fonde senza cornice.
 import sharp from "sharp";
 import { mkdirSync, existsSync, writeFileSync } from "node:fs";
@@ -18,7 +18,8 @@ const LIGHT_SRC = "icon-maskable-512.png";
 const DARK_SRC = "icon-512.png";
 const MONO_SRC = "icon.svg";
 const RES = "android/app/src/main/res";
-const FG_SCALE = 0.66; // quota del layer 108dp dentro la zona visibile (72dp)
+const FG_SCALE = 0.82; // come il ritaglio maskable della PWA (~80% dell\'opera visibile nel launcher)
+const MONO_SCALE = 0.66; // il glyph monochrome resta dentro la safe zone
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
 
 let light = existsSync(LIGHT_SRC) ? LIGHT_SRC : DARK_SRC;
@@ -96,7 +97,7 @@ for (const [d, s] of Object.entries(ADAPTIVE)) {
   await foregroundPng(dark, s, join(nightDir, "ic_launcher_foreground.png"));
   if (hasMono) {
     // Il glyph monocromo sta anche lui dentro la zona visibile, non a tutto layer
-    const fg = Math.round(s * FG_SCALE);
+    const fg = Math.round(s * MONO_SCALE);
     const pad = Math.max(0, Math.floor((s - fg) / 2));
     const rest = s - fg - pad;
     await sharp(MONO_SRC, { density: 300 })
