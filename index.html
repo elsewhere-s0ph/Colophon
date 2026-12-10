@@ -267,8 +267,8 @@ label.btn:not(.ghost){color:var(--md-on-primary)}
 .opt[open]>summary::after{transform:rotate(180deg);background-color:var(--md-secondary-container)}
 .opt>summary:hover::after{background-color:var(--md-secondary-container)}
 .opt[open]>*:not(summary){animation:dropin .35s var(--ease2) both}
-/* Niente evidenziaquando/tap-highlight blu sul tocco degli accordion; il focus ring resta per la tastiera */
-summary{-webkit-tap-highlight-color:transparent}
+/* Niente evidenziaquando/tap-highlight blu al tocco, su tutto (accordion, link, pulsanti, footer); il focus ring resta per la tastiera */
+*{-webkit-tap-highlight-color:transparent}
 summary:focus{outline:none}
 summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;border-radius:14px}
 @keyframes dropin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
