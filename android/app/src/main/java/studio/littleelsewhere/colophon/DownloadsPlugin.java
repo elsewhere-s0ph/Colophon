@@ -20,8 +20,11 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 
 // Plugin "Downloads": salva i file prodotti dall'app (EPUB, DOCX, backup JSON).
@@ -29,13 +32,18 @@ import java.io.OutputStream;
 // nome e cartella e non serve alcun permesso (Storage Access Framework). Se il
 // selettore non è disponibile c'è il ripiego silenzioso: MediaStore in
 // Download/Colophon/ su Android 10+, cartella esterna dell'app prima.
-// Capacitor 6: il risultato dell'activity arriva nel metodo @ActivityCallback
-// "saveResult" (le vecchie API bridge.startActivityForResult/handleOnActivityResult
-// /releaseCall esistono solo fino a Capacitor 5 e non compilano sulla 6).
+// Il payload NON resta in memoria mentre l'app è in background col selettore
+// aperto: con file grandi (EPUB con immagini, decine di MB in base64) il
+// sistema può uccidere il processo in background e il file creato dal picker
+// resta a 0 byte (EPUB "corrotto"). Quindi: decodifica → file temporaneo in
+// cache → heap liberato → selettore → al ritorno copia a blocchi da un
+// thread in background (openOutputStream "wt": tronca anche in sovrascrittura).
+// Capacitor 6: il risultato arriva nel metodo @ActivityCallback "saveResult".
 @CapacitorPlugin(name = "Downloads")
 public class DownloadsPlugin extends Plugin {
 
-  private byte[] pendingBytes;
+  private File pendingTemp;
+  private String pendingName;
 
   private static String mimeOf(String name) {
     String n = name.toLowerCase();
@@ -61,11 +69,38 @@ public class DownloadsPlugin extends Plugin {
     if (name == null || name.trim().isEmpty()) { call.reject("nome file mancante"); return; }
     if (data == null || data.isEmpty()) { call.reject("contenuto mancante"); return; }
     name = name.replaceAll("[^A-Za-z0-9._ ()\\-]", "_");
+
+    // pulizia dei temporanei rimasti da sessioni precedenti (>24h)
+    try {
+      File[] old = getContext().getCacheDir().listFiles(
+        (d, n) -> n.startsWith("colophon-save-"));
+      if (old != null) {
+        for (File o : old) if (o.lastModified() < System.currentTimeMillis() - 86400000L) o.delete();
+      }
+    } catch (Exception ignored) { }
+
     byte[] bytes;
     try { bytes = Base64.decode(data, Base64.DEFAULT); }
     catch (Exception e) { call.reject("contenuto non valido (base64): " + e.getMessage()); return; }
 
-    // 1) selettore di sistema: l'utente sceglie nome e cartella
+    // 1) il contenuto va subito su file temporaneo, poi si libera la memoria
+    File tmp;
+    try {
+      tmp = File.createTempFile("colophon-save-", ".bin", getContext().getCacheDir());
+      FileOutputStream fo = new FileOutputStream(tmp);
+      fo.write(bytes);
+      fo.flush();
+      fo.close();
+    } catch (Exception e) {
+      // senza temporaneo non attraversiamo il background: ripiego
+      // silenzioso diretto (siamo in primo piano, nessun rischio)
+      saveSilently(call, name, bytes);
+      return;
+    }
+    bytes = null;
+    try { call.getData().remove("data"); } catch (Exception ignored) { }
+
+    // 2) selettore di sistema: l'utente sceglie nome e cartella
     try {
       Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
       i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -78,44 +113,98 @@ public class DownloadsPlugin extends Plugin {
           i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, start);
         } catch (Exception ignored) { }
       }
-      pendingBytes = bytes;
+      pendingTemp = tmp;
+      pendingName = name;
       // Firma Capacitor 6: (PluginCall, Intent, nomeDelCallback @ActivityCallback)
       startActivityForResult(call, i, "saveResult");
       return;
-    } catch (Exception ignored) {
-      pendingBytes = null;
+    } catch (Exception e) {
+      pendingTemp = null;
+      pendingName = null;
     }
 
-    // 2) ripiego: salvataggio silenzioso
-    saveSilently(call, name, bytes);
+    // 3) selettore non disponibile: ripiego silenzioso leggendo dal temporaneo
+    saveSilentlyFromTemp(call, name, tmp);
   }
 
   @ActivityCallback
   private void saveResult(PluginCall call, ActivityResult result) {
-    if (call == null) return;
-    byte[] bytes = pendingBytes;
-    pendingBytes = null;
-    if (bytes == null) { call.reject("contenuto non più disponibile"); return; }
+    final File tmp = pendingTemp;
+    pendingTemp = null;
+    final String name = pendingName;
+    pendingName = null;
+    if (tmp == null) {
+      if (call != null) call.reject("contenuto non più disponibile");
+      return;
+    }
+    if (call == null) { tmp.delete(); return; }
     int resultCode = result != null ? result.getResultCode() : Activity.RESULT_CANCELED;
     Intent data = result != null ? result.getData() : null;
     if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
+      tmp.delete();
       call.reject("salvataggio annullato");
       return;
     }
-    Uri uri = data.getData();
+    final Uri uri = data.getData();
+    // copia a blocchi fuori dal main thread: niente I/O pesante sull'UI
+    new Thread(() -> {
+      try {
+        copyTempToUri(tmp, uri);
+        JSObject r = new JSObject();
+        r.put("uri", uri.toString());
+        String p = uri.getLastPathSegment();
+        r.put("path", p == null ? uri.toString() : p);
+        call.resolve(r);
+      } catch (Exception e) {
+        call.reject("salvataggio non riuscito: " + e.getMessage());
+      } finally {
+        tmp.delete();
+      }
+    }).start();
+  }
+
+  // "wt" tronca sempre il documento, anche sovrascrivendo un file esistente
+  // con contenuto più lungo (alcuni provider non troncano con la sola "w").
+  private void copyTempToUri(File tmp, Uri uri) throws Exception {
+    ContentResolver cr = getContext().getContentResolver();
+    OutputStream os;
+    try { os = cr.openOutputStream(uri, "wt"); }
+    catch (Exception e) { os = null; }
+    if (os == null) os = cr.openOutputStream(uri);
+    if (os == null) throw new Exception("flusso di scrittura non disponibile");
+    InputStream in = new FileInputStream(tmp);
     try {
-      OutputStream os = getContext().getContentResolver().openOutputStream(uri);
-      if (os == null) throw new Exception("flusso di scrittura non disponibile");
-      os.write(bytes);
+      byte[] buf = new byte[65536];
+      int n;
+      while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
       os.flush();
-      os.close();
-      JSObject r = new JSObject();
-      r.put("uri", uri.toString());
-      String p = uri.getLastPathSegment();
-      r.put("path", p == null ? uri.toString() : p);
-      call.resolve(r);
+    } finally {
+      try { in.close(); } catch (Exception ignored) { }
+      try { os.close(); } catch (Exception ignored) { }
+    }
+  }
+
+  private void saveSilentlyFromTemp(PluginCall call, String name, File tmp) {
+    try {
+      byte[] bytes = readAll(tmp);
+      tmp.delete();
+      saveSilently(call, name, bytes);
     } catch (Exception e) {
+      tmp.delete();
       call.reject("salvataggio non riuscito: " + e.getMessage());
+    }
+  }
+
+  private static byte[] readAll(File f) throws Exception {
+    FileInputStream fi = new FileInputStream(f);
+    try {
+      ByteArrayOutputStream bo = new ByteArrayOutputStream();
+      byte[] buf = new byte[65536];
+      int n;
+      while ((n = fi.read(buf)) > 0) bo.write(buf, 0, n);
+      return bo.toByteArray();
+    } finally {
+      fi.close();
     }
   }
 
