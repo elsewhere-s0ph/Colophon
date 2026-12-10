@@ -69,6 +69,7 @@
 
 1. **Use it right away:** open [colophon-editor.pages.dev](https://colophon-editor.pages.dev), choose a language and pick an EPUB.
 2. **Install it (optional):** in Chrome or Edge use the install button in the address bar; on Android choose "Add to Home screen". It then opens like any other app and works offline.
+3. **On Android:** install the APK from the [Releases](https://github.com/elsewhere-s0ph/Colophon/releases) page. Saving uses the system dialog: your books go to Download/Colophon, or to any folder you choose.
 
 ### How it works
 
@@ -207,6 +208,7 @@ Found a bug or have an idea? [Open an issue](https://github.com/elsewhere-s0ph/C
 
 1. **Usala subito:** apri [colophon-editor.pages.dev](https://colophon-editor.pages.dev), scegli la lingua e seleziona un EPUB.
 2. **Installala (facoltativo):** in Chrome o Edge usa il pulsante di installazione nella barra dell'indirizzo; su Android scegli «Aggiungi a schermata Home». Si apre poi come qualsiasi altra app e funziona offline.
+3. **Su Android:** installa l'APK dalla pagina delle [release](https://github.com/elsewhere-s0ph/Colophon/releases). Il salvataggio usa la finestra di sistema: i libri finiscono in Download/Colophon, o nella cartella che scegli tu.
 
 ### Come funziona
 
