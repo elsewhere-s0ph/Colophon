@@ -1195,6 +1195,32 @@ summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;bor
   $("drop").addEventListener("dragleave", function () { $("drop").classList.remove("over"); });
   $("drop").addEventListener("drop", function (e) { e.preventDefault(); $("drop").classList.remove("over"); if (e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]); });
   $("file").addEventListener("change", function () { if (this.files[0]) openFile(this.files[0]); this.value = ""; });
+
+  /* App Android: l'EPUB arrivato con "Apri con" o con una condivisione entra
+     nel flusso di apertura come se fosse stato scelto a mano. Sul web non fa nulla. */
+  (function () {
+    function take() {
+      try {
+        var C = window.Capacitor;
+        if (!(C && C.isNativePlatform && C.isNativePlatform())) return;
+        var P = C.Plugins && C.Plugins.ShareReceiver;
+        if (!P) return;
+        P.takePendingShare().then(function (r) {
+          if (!r || r.none || !r.base64) return;
+          var name = r.name || "libro.epub";
+          if (name.toLowerCase().indexOf(".epub") === -1) name += ".epub";
+          var bin = atob(r.base64);
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          openFile(new File([bytes], name, { type: r.type || "application/epub+zip" }));
+        }).catch(function () {});
+      } catch (e) {}
+    }
+    take();
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") take();
+    });
+  })();
   $("coverfile").addEventListener("change", function () {
     var f = this.files[0]; this.value = "";
     if (!f) return;
