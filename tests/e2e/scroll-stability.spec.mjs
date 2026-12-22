@@ -73,3 +73,19 @@ test("aprire gli accordion del pannello opzioni non sposta lo scroll (Pixel touc
   const log = await page.evaluate(function () { return window.__scrollLog; });
   expect(log, "scroll/focus programmatici inattesi: " + JSON.stringify(log, null, 2)).toEqual([]);
 });
+
+// Dal test manuale su telefono (22 dic 2026): l'anteprima del primo capitolo
+// è position:sticky di design (resta in cima mentre si scorrono le sezioni di
+// testo dentro .optwrap), ma su telefono il box a tutta larghezza copriva gli
+// header delle sezioni. Fix: (pointer:coarse) la rende statica sui touch,
+// unita alla regola esistente max-height:700px. Questo test impedisce la
+// regressione: su Pixel touch il box NON deve essere sticky.
+test("su telefono l'anteprima del primo capitolo non è sticky (non copre le sezioni)", async ({ page }) => {
+  await openApp(page);
+  await page.setInputFiles("#file", FIXTURE_EPUB);
+  await expect(page.locator("#book")).toBeVisible();
+  const pos = await page.evaluate(function () {
+    return getComputedStyle(document.getElementById("pvbox")).position;
+  });
+  expect(pos, "il box dell'anteprima deve essere static sui touch: era " + pos).toBe("static");
+});
