@@ -2,9 +2,9 @@
 // Controlli strutturali della PWA Colophon, da eseguire DOPO npm run build
 // (verifica anche dist/). Zero dipendenze. Exit 1 se c'è almeno un FAIL.
 // Struttura in gruppi: file sorgente, package.json, manifest, index.html,
-// service worker, SEO, dist/, residui obsoleti.
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
+// service worker, moduli ES, SEO, dist/, residui obsoleti.
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { join, dirname } from "node:path";
 
 const SITE = "https://colophon-editor.pages.dev";
 let okCount = 0, failCount = 0;
@@ -88,6 +88,58 @@ if (core) {
   }
 } else {
   fail("CORE non trovato in sw.js");
+}
+const coreEntries = core
+  ? core[1].split(",").map(s => s.trim().replace(/^"|"$/g, "")).filter(Boolean)
+  : [];
+
+// 5b. Moduli ES: la scissione del monolite non deve rompersi in silenzio.
+// Ogni import (della shell e dei moduli tra loro) deve puntare a un file
+// esistente, ogni nome importato deve essere esportato, e la precache CORE
+// deve coprire tutta la cartella js/: senza un modulo l'app offline parte monca.
+console.log("— Moduli ES —");
+function importsOf(src, fromDir) {
+  const re = /import\s*\{([^}]+)\}\s*from\s*"\.\/([^"]+)";/g;
+  const out = [];
+  let mm;
+  while ((mm = re.exec(src))) {
+    out.push({ names: mm[1].split(",").map(s => s.trim()).filter(Boolean), path: (fromDir ? fromDir + "/" : "") + mm[2] });
+  }
+  return out;
+}
+function exportsOf(p) {
+  const e = read(p).match(/export\s*\{([^}]+)\};/);
+  return e ? e[1].split(",").map(s => s.trim()).filter(Boolean) : null;
+}
+const jsFiles = [];
+(function walk(d) {
+  for (const n of readdirSync(d).sort()) {
+    const p = join(d, n);
+    if (statSync(p).isDirectory()) walk(p);
+    else if (n.endsWith(".js")) jsFiles.push(p);
+  }
+})("js");
+check(jsFiles.length > 0, "cartella js/ con i moduli della scissione (" + jsFiles.length + " file)");
+const shellImports = importsOf(html, "");
+check(shellImports.length > 0, "index.html importa i moduli ES (" + shellImports.length + " import)");
+for (const im of shellImports) {
+  check(existsSync(im.path), "modulo importato esistente: " + im.path);
+  const exps = existsSync(im.path) ? exportsOf(im.path) : null;
+  if (exps) {
+    for (const n of im.names) check(exps.includes(n), "export presente: " + n + " in " + im.path);
+  } else if (existsSync(im.path)) {
+    fail("modulo senza export {…}: " + im.path);
+  }
+}
+for (const f of jsFiles) {
+  for (const im of importsOf(read(f), dirname(f))) {
+    check(existsSync(im.path), "import interno esistente: " + im.path + " (da " + f + ")");
+    const exps = existsSync(im.path) ? exportsOf(im.path) : null;
+    if (exps) {
+      for (const n of im.names) check(exps.includes(n), "export presente: " + n + " in " + im.path + " (da " + f + ")");
+    }
+  }
+  check(coreEntries.includes(f), "precache CORE copre il modulo: " + f);
 }
 
 // 6. SEO

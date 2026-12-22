@@ -5,6 +5,9 @@ var BUILD = "__BUILD__";
 var C = "colophon-" + (BUILD.charAt(0) === "_" ? "v21" : BUILD);
 var DATA = "colophon-data-1"; // correttore e dizionari: cambiano di rado, restano tra una versione e l'altra
 
+// Precache dell'app. Le voci js/** che seguono le rigenera a ogni build
+// scripts/gen-core.mjs (chiamato da build.sh) dalla cartella reale, e
+// check.mjs verifica che coprano tutti i moduli: non aggiornarle a mano.
 var CORE = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png",
   "shortcut-open.png", "shortcut-privacy.png", "shortcut-lang.png",
