@@ -797,13 +797,17 @@ summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;bor
 /* Scissione del monolite: le funzioni pure estratte dall'inline, per ondate.
    Il browser è il bundler: import ES nativi, niente build step.
    Ondata 1: tipografia e scan. Ondata 2: utility condivise, titoli e struttura,
-   pulizia del codice, controllo dei metadati. */
+   pulizia del codice, controllo dei metadati. Ondata 3: percorsi EPUB, note a
+   piè di pagina, albero dell'indice. */
 import { fixText, fixDoc } from "./js/text/typography.js";
 import { scKey, scanDoc, hasMedia, lastTextNode, TERM } from "./js/text/scan.js";
 import { norm, CE_SEL } from "./js/text/shared.js";
 import { HD_TOP, hdBlocks, hdKind } from "./js/text/headings.js";
 import { tidyOn, tidyDoc } from "./js/text/tidy.js";
 import { MQ_LNAME, MQ_BADT, MQ_BADA, MQ_FRONT, mqTitle, mqName, mqIsCaps, mqIsLower, mqDetect } from "./js/meta/metadata.js";
+import { dirOf, esc, absPath, relPath } from "./js/epub/paths.js";
+import { decU, fnLabel, fnIds, fnBody, fnSetType, fnSetNum } from "./js/epub/footnotes.js";
+import { navOf, kids, tocTree } from "./js/epub/toc.js";
 /* Ponte nativo: in app Android abilita window.claude.use("downloads"), che saveFile()
    usa per salvare EPUB e backup nella cartella Download senza passare dal browser. */
 (function () {
@@ -885,7 +889,6 @@ import { MQ_LNAME, MQ_BADT, MQ_BADA, MQ_FRONT, mqTitle, mqName, mqIsCaps, mqIsLo
   }
 
   function say(t, err) { var m = $("msg"); m.textContent = t || ""; m.className = "msg" + (err ? " err" : ""); }
-  function dirOf(p) { return p.indexOf("/") >= 0 ? p.slice(0, p.lastIndexOf("/") + 1) : ""; }
   function resolve(href) { return decodeURIComponent(new URL(href, "http://x/" + dirOf(opfPath)).pathname.slice(1)); }
   function byNS(ns, n) { return Array.prototype.slice.call(meta.getElementsByTagNameNS(ns, n)); }
   function dcv(n) { return byNS(DC, n).map(function (e) { return e.textContent.trim(); }).filter(Boolean); }
@@ -2491,39 +2494,6 @@ import { MQ_LNAME, MQ_BADT, MQ_BADA, MQ_FRONT, mqTitle, mqName, mqIsCaps, mqIsLo
     "Togli i collegamenti rotti delle note (resta il numero)": "Remove broken note links (the number stays)",
     "note sistemate": "notes fixed", "Analizzo…": "Analyzing…"
   });
-  var EPUBNS = "http://www.idpf.org/2007/ops", FN_NUM = /^[\[(]?(\d{1,3}|[*†‡§]{1,3})[\])]?\.?$/, SUPD = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9" };
-  function decU(h) { try { return decodeURIComponent(h); } catch (e) { return h; } }
-  function fnLabel(a) {
-    var t = norm(a.textContent || "").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function (c) { return SUPD[c]; }), m = FN_NUM.exec(t);
-    return m ? m[1] : null;
-  }
-  function fnIds(e) {
-    if (!e.ids) {
-      e.ids = new Map();
-      Array.prototype.forEach.call(e.doc.querySelectorAll("[id]"), function (x) { e.ids.set(x.getAttribute("id"), x); });
-      Array.prototype.forEach.call(e.doc.querySelectorAll("a[name]"), function (x) { if (!e.ids.has(x.getAttribute("name"))) e.ids.set(x.getAttribute("name"), x); });
-    }
-    return e.ids;
-  }
-  function fnBody(el) {
-    if (/^(p|li|aside|div|dd|section|blockquote)$/.test(el.localName)) return el;
-    return el.closest("li,aside,dd,p,div") || el.parentNode;
-  }
-  function fnEpubNs(e) {
-    var r = e.doc.documentElement;
-    if (!r.hasAttributeNS("http://www.w3.org/2000/xmlns/", "epub")) r.setAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns:epub", EPUBNS);
-  }
-  function fnSetType(e, el, v) { if (el.hasAttributeNS(EPUBNS, "type")) return; fnEpubNs(e); el.setAttributeNS(EPUBNS, "epub:type", v); e.dirty = true; }
-  function fnSetNum(root, old, nw) {
-    var w = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
-    while ((n = w.nextNode())) {
-      if (!/\S/.test(n.nodeValue)) continue;
-      var rx = new RegExp("^(\\s*[\\[(]?)" + old + "(?![0-9])");
-      if (rx.test(n.nodeValue)) { n.nodeValue = n.nodeValue.replace(rx, "$1" + nw); return true; }
-      return false;
-    }
-    return false;
-  }
   async function fnScan(apply, o) {
     o = o || { back: $("fn-back").checked, num: $("fn-num").checked, pop: $("fn-pop").checked, broken: $("fn-broken").checked };
     var dp = new DOMParser(), L = [], byPath = {}, ser = new XMLSerializer(), list = spineXhtml();
@@ -2955,7 +2925,7 @@ import { MQ_LNAME, MQ_BADT, MQ_BADA, MQ_FRONT, mqTitle, mqName, mqIsCaps, mqIsLo
       if (!toc.length) toc = await spineToc();
       var man = doc.getElementsByTagNameNS(OPF, "manifest")[0], dir = dirOf(opfPath), np = dir + "nav.xhtml", n = 1;
       while (zip.file(np)) np = dir + "nav-" + (++n) + ".xhtml";
-      var lg = (dcv("language")[0] || "").trim(), tree = tocTree();
+      var lg = (dcv("language")[0] || "").trim(), tree = tocTree(toc);
       var lis = function (list) {
         return list.map(function (x) {
           var lab = x.e.path ? '<a href="' + esc(encodeURI(relPath(dirOf(np), x.e.path)) + (x.e.hash || "")) + '">' + esc(x.e.label) + "</a>" : "<span>" + esc(x.e.label) + "</span>";
@@ -3120,25 +3090,7 @@ import { MQ_LNAME, MQ_BADT, MQ_BADA, MQ_FRONT, mqTitle, mqName, mqIsCaps, mqIsLo
     });
   }
 
-  function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-  function absPath(src, from) {
-    var u = new URL(src, "http://x/" + dirOf(from)), pth = u.pathname.slice(1);
-    try { pth = decodeURIComponent(pth); } catch (e) {}
-    return { path: pth, hash: u.hash };
-  }
-  function relPath(fromDir, to) {
-    var a = fromDir.split("/").filter(Boolean), b = to.split("/"), i = 0;
-    while (i < a.length && i < b.length - 1 && a[i] === b[i]) i++;
-    return new Array(a.length - i + 1).join("../") + b.slice(i).join("/");
-  }
-
   var toc = [], tocSrc = {}, tocDirty = false;
-  function navOf(d) {
-    var navs = Array.prototype.slice.call(d.getElementsByTagName("nav"));
-    return navs.filter(function (x) { return /toc/.test(x.getAttribute("epub:type") || ""); })[0] || navs[0];
-  }
-  function kids(el, name) { return Array.prototype.filter.call(el.children, function (c) { return c.localName === name; }); }
-
   async function loadToc() {
     toc = []; tocSrc = {}; tocDirty = false;
     try {
@@ -3214,18 +3166,9 @@ import { MQ_LNAME, MQ_BADT, MQ_BADA, MQ_FRONT, mqTitle, mqName, mqIsCaps, mqIsLo
     toc = out; tocDirty = true; renderToc();
   }
 
-  function tocTree() {
-    var root = { kids: [] }, stack = [root], prev = -1;
-    toc.forEach(function (e) {
-      var d = Math.min(e.depth, prev + 1), node = { e: e, kids: [] };
-      prev = d; stack.length = d + 1; stack[d].kids.push(node); stack.push(node);
-    });
-    return root.kids;
-  }
-
   async function writeToc() {
     if (!tocDirty || !toc.length) return;
-    var dp = new DOMParser(), ser = new XMLSerializer(), tree = tocTree();
+    var dp = new DOMParser(), ser = new XMLSerializer(), tree = tocTree(toc);
     function href(e, from) { return encodeURI(relPath(dirOf(from), e.path)) + (e.hash || ""); }
     if (tocSrc.ncx) {
       var n = 0;
