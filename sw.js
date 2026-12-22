@@ -12,7 +12,8 @@ var CORE = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.pn
   "js/text/typography.js", "js/text/scan.js",
   "js/text/shared.js", "js/text/headings.js", "js/text/tidy.js", "js/meta/metadata.js",
   "js/epub/paths.js", "js/epub/footnotes.js", "js/epub/toc.js",
-  "js/epub/ns.js", "js/a11y/contrast.js", "js/validate.js"];
+  "js/epub/ns.js", "js/epub/book.js", "js/epub/lookup.js", "js/epub/images.js",
+  "js/a11y/contrast.js", "js/validate.js"];
 // Indispensabili: senza questi l'installazione fallisce e riparte al prossimo avvio
 var ESSENTIAL = ["./", "index.html"];
 var LATER = ["hunspell.bundle.js", "dict/it.aff", "dict/it.dic", "dict/en.aff", "dict/en.dic"];
