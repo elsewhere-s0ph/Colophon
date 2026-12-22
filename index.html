@@ -793,7 +793,11 @@ summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;bor
 </div>
 
 <script src="lib/jszip.min.js"></script>
-<script>
+<script type="module">
+/* Ondata 1 della scissione del monolite: le funzioni pure estratte dall'inline.
+   Il browser è il bundler: import ES nativi, niente build step. */
+import { fixText, fixDoc } from "./js/text/typography.js";
+import { scKey, scanDoc, hasMedia, lastTextNode, TERM } from "./js/text/scan.js";
 /* Ponte nativo: in app Android abilita window.claude.use("downloads"), che saveFile()
    usa per salvare EPUB e backup nella cartella Download senza passare dal browser. */
 (function () {
@@ -1284,105 +1288,10 @@ summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;bor
     return o;
   }
 
-  function fixText(t, o, prev, first) {
-    o.rules.forEach(function (r) { t = t.replace(r.re, r.to); });
-    if (o.scan && o.scan.hyph) t = t.replace(/(\p{L})[-\u00AD][ \t]*\r?\n\s*(\p{Ll})/gu, "$1$2").replace(/\u00AD/g, "");
-    if (o.dash && first) t = t.replace(/^(\s*)[-–]\s+/, "$1— ");
-    if (o.dots) t = t.replace(/\.{3,}/g, "…");
-    if (o.spaces) t = t.replace(/[ \t]{2,}/g, " ");
-    if (o.punct) t = t.replace(/(\S)[ \t]+([,;.!?…])/g, "$1$2");
-    if (o.apos) t = t.replace(/(\p{L})'(\p{L})/gu, "$1’$2");
-    if (o.quotes) {
-      var op = o.quotes === "it" ? "«" : "“", cl = o.quotes === "it" ? "»" : "”", out = "", p = prev;
-      for (var k = 0; k < t.length; k++) {
-        var c = t.charAt(k);
-        if (c === "“" || c === "«") c = op;
-        else if (c === "”" || c === "»") c = cl;
-        else if (c === '"') c = (!p || /[\s(\[—–-]/.test(p)) ? op : cl;
-        out += c; p = c;
-      }
-      t = out;
-    }
-    return t;
-  }
-
-  function fixDoc(d, o, noScan) {
-    var root = d.getElementsByTagName("body")[0];
-    if (!root) return;
-    if (!noScan && o.scanOn) scanDoc(d, o, o.st || (o.st = { hyph: 0, merged: 0, pages: 0, heads: 0 }));
-    var w = d.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, lastBlock = null, prev = "";
-    while ((n = w.nextNode())) {
-      var par = n.parentNode;
-      if (par.closest && par.closest("script,style,pre,code")) continue;
-      var b = (par.closest && par.closest("p,div,li,h1,h2,h3,h4,h5,h6,blockquote,td,th,dd,dt")) || root;
-      var first = b !== lastBlock;
-      if (first) prev = "";
-      lastBlock = b;
-      var t = fixText(n.nodeValue, o, prev, first);
-      n.nodeValue = t;
-      if (t.length) prev = t.charAt(t.length - 1);
-    }
-  }
-
-  // ---- Pulizia da scansione (OCR) ----
-  var TERM = /[.!?…:;»”"')\]]\s*$/;
-  function scKey(t) { return t.replace(/\d+/g, "#").replace(/\s+/g, " ").trim().toLowerCase(); }
-  function hasMedia(e) { return !!e.querySelector("img,svg,image,table,video,audio,object"); }
-  function lastTextNode(e) {
-    var w = e.ownerDocument.createTreeWalker(e, NodeFilter.SHOW_TEXT), n, l = null;
-    while ((n = w.nextNode())) if (n.nodeValue.trim()) l = n;
-    return l;
-  }
-  function scanDoc(d, o, st) {
-    var sc = o.scan, body = d.getElementsByTagName("body")[0];
-    if (!sc || !body) return;
-    function tx(e) { return (e.textContent || "").replace(/\s+/g, " ").trim(); }
-    var fb = null, w0 = d.createTreeWalker(body, NodeFilter.SHOW_TEXT), n0;
-    while ((n0 = w0.nextNode())) if (n0.nodeValue.trim()) { fb = n0.parentNode.closest("p,div,li,h1,h2,h3,h4,h5,h6,blockquote"); break; }
-    if (sc.pages || sc.heads.size) {
-      Array.prototype.slice.call(body.getElementsByTagName("p")).forEach(function (p) {
-        if (hasMedia(p)) return;
-        var t = tx(p);
-        if (!t) return;
-        if (sc.pages && p !== fb && !p.closest("td,th,li,blockquote") && /^[-–—~\s]*(?:(?:pagina|pag\.|page|p\.)\s*)?\d{1,3}[-–—~\s]*$/i.test(t)) { p.parentNode.removeChild(p); st.pages++; return; }
-        if (sc.heads.size && sc.heads.has(scKey(t))) { p.parentNode.removeChild(p); st.heads++; }
-      });
-    }
-    if (sc.hyph || sc.merge) {
-      Array.prototype.slice.call(body.getElementsByTagName("br")).forEach(function (br) {
-        var pv = br.previousSibling, nx = br.nextSibling;
-        if (!pv || !nx || pv.nodeType !== 3 || nx.nodeType !== 3) return;
-        var pt = pv.nodeValue.replace(/\s+$/, ""), nt = nx.nodeValue.replace(/^\s+/, "");
-        if (!pt || !/^\p{Ll}/u.test(nt)) return;
-        if (/\p{L}[-­]$/u.test(pt)) {
-          if (!sc.hyph) return;
-          pv.nodeValue = pt.replace(/[-­]$/, ""); nx.nodeValue = nt; st.hyph++;
-        } else if (sc.merge && !TERM.test(pt)) {
-          pv.nodeValue = pt + " "; nx.nodeValue = nt; st.merged++;
-        } else return;
-        br.parentNode.removeChild(br);
-      });
-      Array.prototype.slice.call(body.getElementsByTagName("p")).forEach(function (cur) {
-        if (!cur.parentNode) return;
-        for (;;) {
-          var nx = cur.nextElementSibling;
-          if (!nx || nx.localName !== "p" || hasMedia(cur) || hasMedia(nx)) return;
-          var a = tx(cur), b = tx(nx);
-          if (!a || !b || !/^\p{Ll}/u.test(b)) return;
-          var hy = /\p{L}[-­]$/u.test(a);
-          if (hy && sc.hyph) {
-            var ln = lastTextNode(cur);
-            if (!ln) return;
-            ln.nodeValue = ln.nodeValue.replace(/[-­]\s*$/, ""); st.hyph++;
-          } else if (!hy && sc.merge && !TERM.test(a)) {
-            cur.appendChild(d.createTextNode(" ")); st.merged++;
-          } else return;
-          while (nx.firstChild) cur.appendChild(nx.firstChild);
-          nx.parentNode.removeChild(nx);
-        }
-      });
-    }
-  }
+  /* ---- Ondata 1 della scissione del monolite: le funzioni pure sono diventate
+     moduli ES nativi. fixText e fixDoc vivono in js/text/typography.js;
+     scKey, hasMedia, lastTextNode, scanDoc e TERM in js/text/scan.js.
+     Codice spostato tale e quale: firme e comportamento invariati. ---- */
 
   async function scanRun() {
     var out = $("sc-out"), list = $("sc-list");
@@ -4241,31 +4150,32 @@ summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;bor
     $("onboard").hidden = false;
     var fb = document.querySelector("#onboard .btn:not(.ghost)"); if (fb) fb.focus();
   }
+  // Registrazione del service worker (era uno script separato in coda alla pagina:
+  // ora dentro il modulo, nella stessa scope di T: l'avviso di aggiornamento
+  // viene tradotto anche in EN, cosa che prima non avveniva)
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    (function () {
+      var had = !!navigator.serviceWorker.controller, shown = false;
+      function show() {
+        if (shown) return; shown = true;
+        var u = document.getElementById("upd"); if (!u) return;
+        if (typeof T === "function") { document.getElementById("upd-t").textContent = T("È disponibile una nuova versione di Colophon."); document.getElementById("upd-go").textContent = T("Aggiorna"); }
+        u.classList.add("on");
+        document.getElementById("upd-go").onclick = function () { location.reload(); };
+      }
+      navigator.serviceWorker.addEventListener("controllerchange", function () { if (had) show(); had = true; });
+      navigator.serviceWorker.register("sw.js").then(function (reg) {
+        var chk = function () { try { reg.update(); } catch (e) {} };
+        // Dopo il primo avvio, scarica in secondo piano correttore e dizionari per l'uso offline
+        var warm = function () { try { var sw = reg.active || navigator.serviceWorker.controller; if (sw) sw.postMessage({ type: "warm" }); } catch (e) {} };
+        (window.requestIdleCallback || function (f) { setTimeout(f, 4000); })(function () { setTimeout(warm, 2000); });
+        navigator.serviceWorker.ready.then(function () { setTimeout(warm, 3000); });
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); });
+        setInterval(chk, 30 * 60 * 1000);
+      }).catch(function () {});
+    })();
+  }
 })();
-</script>
-<script>
-if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
-  (function () {
-    var had = !!navigator.serviceWorker.controller, shown = false;
-    function show() {
-      if (shown) return; shown = true;
-      var u = document.getElementById("upd"); if (!u) return;
-      if (typeof T === "function") { document.getElementById("upd-t").textContent = T("È disponibile una nuova versione di Colophon."); document.getElementById("upd-go").textContent = T("Aggiorna"); }
-      u.classList.add("on");
-      document.getElementById("upd-go").onclick = function () { location.reload(); };
-    }
-    navigator.serviceWorker.addEventListener("controllerchange", function () { if (had) show(); had = true; });
-    navigator.serviceWorker.register("sw.js").then(function (reg) {
-      var chk = function () { try { reg.update(); } catch (e) {} };
-      // Dopo il primo avvio, scarica in secondo piano correttore e dizionari per l'uso offline
-      var warm = function () { try { var sw = reg.active || navigator.serviceWorker.controller; if (sw) sw.postMessage({ type: "warm" }); } catch (e) {} };
-      (window.requestIdleCallback || function (f) { setTimeout(f, 4000); })(function () { setTimeout(warm, 2000); });
-      navigator.serviceWorker.ready.then(function () { setTimeout(warm, 3000); });
-      document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); });
-      setInterval(chk, 30 * 60 * 1000);
-    }).catch(function () {});
-  })();
-}
 </script>
 </body>
 </html>
