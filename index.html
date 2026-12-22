@@ -794,10 +794,16 @@ summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;bor
 
 <script src="lib/jszip.min.js"></script>
 <script type="module">
-/* Ondata 1 della scissione del monolite: le funzioni pure estratte dall'inline.
-   Il browser è il bundler: import ES nativi, niente build step. */
+/* Scissione del monolite: le funzioni pure estratte dall'inline, per ondate.
+   Il browser è il bundler: import ES nativi, niente build step.
+   Ondata 1: tipografia e scan. Ondata 2: utility condivise, titoli e struttura,
+   pulizia del codice, controllo dei metadati. */
 import { fixText, fixDoc } from "./js/text/typography.js";
 import { scKey, scanDoc, hasMedia, lastTextNode, TERM } from "./js/text/scan.js";
+import { norm, CE_SEL } from "./js/text/shared.js";
+import { HD_TOP, hdBlocks, hdKind } from "./js/text/headings.js";
+import { tidyOn, tidyDoc } from "./js/text/tidy.js";
+import { MQ_LNAME, MQ_BADT, MQ_BADA, MQ_FRONT, mqTitle, mqName, mqIsCaps, mqIsLower, mqDetect } from "./js/meta/metadata.js";
 /* Ponte nativo: in app Android abilita window.claude.use("downloads"), che saveFile()
    usa per salvare EPUB e backup nella cartella Download senza passare dal browser. */
 (function () {
@@ -833,7 +839,6 @@ import { scKey, scanDoc, hasMedia, lastTextNode, TERM } from "./js/text/scan.js"
   var LKEY = "epubLang", LANG = "it", TXT = new WeakMap(), ATT = new WeakMap();
   function T(s) { return LANG === "en" && Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s; }
   function TF(s) { var a = Array.prototype.slice.call(arguments, 1); return T(s).replace(/\{(\d)\}/g, function (m, i) { return a[+i]; }); }
-  function norm(x) { return x.replace(/\s+/g, " ").trim(); }
   function applyLang() {
     document.documentElement.lang = LANG;
     document.title = T("Colophon – Apri e modifica il tuo EPUB");
@@ -1708,7 +1713,6 @@ import { scKey, scanDoc, hasMedia, lastTextNode, TERM } from "./js/text/scan.js"
     "continua": "continued", "Scrivi il testo del paragrafo": "Type the paragraph text", "(immagine)": "(image)"
   });
   var CE = null, ceCur = -1, cePage = 0, ceN = 0, CE_PS = 20;
-  var CE_SEL = "p,h1,h2,h3,h4,h5,h6,li,blockquote,td,th,dd,dt,div,pre,figcaption";
   function ceBlocks(d) {
     var root = d.getElementsByTagName("body")[0], out = [];
     if (!root) return out;
@@ -2065,42 +2069,6 @@ import { scKey, scanDoc, hasMedia, lastTextNode, TERM } from "./js/text/scan.js"
     "Pulizia del codice: {0} elementi semplificati, {1} paragrafi vuoti, {2} a capo doppi, {3} attributi o commenti": "Code cleanup: {0} simplified elements, {1} empty paragraphs, {2} double line breaks, {3} attributes or comments",
     "codice pulito": "code cleaned"
   });
-  var HD_RX = /^(capitolo|cap\.|chapter|parte|part|libro|book|prologo|prologue|epilogo|epilogue|prefazione|preface|introduzione|introduction|appendice|appendix|ringraziamenti|acknowledg(?:e)?ments|dedica|dedication)(?![\p{L}])/iu;
-  var HD_TOP = /^(parte|part|libro|book)(?![\p{L}])/i;
-  function hdBlocks(d) {
-    var root = d.getElementsByTagName("body")[0], out = [];
-    if (!root) return out;
-    Array.prototype.forEach.call(root.querySelectorAll("p,div"), function (e) {
-      if (e.querySelector(CE_SEL) || hasMedia(e)) return;
-      if (e.closest("h1,h2,h3,h4,h5,h6,li,td,th,pre,figure,figcaption,nav,blockquote")) return;
-      out.push(e);
-    });
-    return out;
-  }
-  function isBoldOnly(e) {
-    var w = e.ownerDocument.createTreeWalker(e, NodeFilter.SHOW_TEXT), n, any = false;
-    while ((n = w.nextNode())) {
-      if (!/\S/.test(n.nodeValue)) continue;
-      any = true;
-      var ok = false;
-      for (var x = n.parentNode; x; x = x.parentNode) {
-        var ln = x.localName, st = x.getAttribute ? (x.getAttribute("style") || "") : "";
-        if (ln === "b" || ln === "strong" || /font-weight\s*:\s*(bold|[6-9]00)/i.test(st)) { ok = true; break; }
-        if (x === e) break;
-      }
-      if (!ok) return false;
-    }
-    return any;
-  }
-  function hdKind(e) {
-    var t = norm(e.textContent || "");
-    if (!t || t.length > 80 || /^\d+$/.test(t)) return null;
-    if (HD_RX.test(t) && t.length <= 60) return "B";
-    if (/[.,;:]$/.test(t) || t.split(/\s+/).length > 12) return null;
-    if (isBoldOnly(e)) return "A";
-    if (/\p{L}{3}/u.test(t) && t === t.toUpperCase() && t !== t.toLowerCase() && t.split(/\s+/).length <= 8) return "C";
-    return null;
-  }
   async function hdRun() {
     var out = $("hd-out"), list = $("hd-list");
     out.textContent = T("Cerco i titoli…"); list.innerHTML = "";
@@ -2192,85 +2160,6 @@ import { scKey, scanDoc, hasMedia, lastTextNode, TERM } from "./js/text/scan.js"
 
   // ---- Pulizia del codice ----
   function tidyOpts() { return { span: $("td-span").checked, empty: $("td-empty").checked, br: $("td-br").checked, attr: $("td-attr").checked }; }
-  function tidyOn(t) { return t.span || t.empty || t.br || t.attr; }
-  function attrsEq(a, b) {
-    if (a.attributes.length !== b.attributes.length) return false;
-    for (var i = 0; i < a.attributes.length; i++) { var x = a.attributes[i]; if (b.getAttribute(x.name) !== x.value) return false; }
-    return true;
-  }
-  function tidyDoc(d, t, st) {
-    var root = d.getElementsByTagName("body")[0]; if (!root) return;
-    var changed = false;
-    if (t.attr) {
-      var w = d.createTreeWalker(root, NodeFilter.SHOW_COMMENT), cm = [];
-      while (w.nextNode()) cm.push(w.currentNode);
-      cm.forEach(function (c) { c.parentNode.removeChild(c); st.attr++; changed = true; });
-      Array.prototype.forEach.call(root.querySelectorAll("[class],[style]"), function (e) {
-        ["class", "style"].forEach(function (a) { if (e.hasAttribute(a) && !e.getAttribute(a).trim()) { e.removeAttribute(a); st.attr++; changed = true; } });
-      });
-    }
-    if (t.span) {
-      Array.prototype.slice.call(root.querySelectorAll("span,font")).forEach(function (e) {
-        if (!e.parentNode || e.closest("pre") || e.attributes.length) return;
-        while (e.firstChild) e.parentNode.insertBefore(e.firstChild, e);
-        e.parentNode.removeChild(e); st.span++; changed = true;
-      });
-      root.normalize();
-      Array.prototype.slice.call(root.querySelectorAll("em,i,b,strong,u,sub,sup,small,span")).forEach(function (e) {
-        if (!e.parentNode || e.closest("pre")) return;
-        for (;;) {
-          var n = e.nextSibling, ws = null;
-          if (n && n.nodeType === 3 && /^[ \t\r\n]*$/.test(n.nodeValue) && n.nextSibling) { ws = n; n = n.nextSibling; }
-          if (n && n.nodeType === 1 && n.localName === e.localName && attrsEq(e, n)) {
-            if (ws) e.appendChild(ws);
-            while (n.firstChild) e.appendChild(n.firstChild);
-            n.parentNode.removeChild(n); st.span++; changed = true;
-          } else break;
-        }
-      });
-      Array.prototype.slice.call(root.querySelectorAll("span,em,i,b,strong,u,font,small")).forEach(function (e) {
-        if (!e.parentNode || e.closest("pre") || e.hasAttribute("id") || hasMedia(e) || (e.textContent || "").length || e.firstElementChild) return;
-        e.parentNode.removeChild(e); st.span++; changed = true;
-      });
-    }
-    if (t.br) {
-      Array.prototype.slice.call(root.querySelectorAll("p")).forEach(function (p) {
-        if (!p.parentNode || p.closest("pre") || p.querySelector(CE_SEL)) return;
-        var kids = Array.prototype.slice.call(p.childNodes), pieces = [[]], i = 0;
-        function isBr(x) { return x && x.nodeType === 1 && x.localName === "br"; }
-        while (i < kids.length) {
-          if (isBr(kids[i])) {
-            var j = i, cnt = 0, last = i;
-            while (j < kids.length && (isBr(kids[j]) || (kids[j].nodeType === 3 && !/\S/.test(kids[j].nodeValue)))) { if (isBr(kids[j])) { cnt++; last = j; } j++; }
-            if (cnt >= 2) { pieces.push([]); i = last + 1; continue; }
-          }
-          pieces[pieces.length - 1].push(kids[i]); i++;
-        }
-        pieces = pieces.filter(function (pc) { return pc.some(function (x) { return (x.nodeType === 3 ? /\S/.test(x.nodeValue) : true); }); });
-        if (pieces.length < 2) return;
-        var prev = p;
-        pieces.forEach(function (pc, k) {
-          if (k === 0) { while (p.firstChild) p.removeChild(p.firstChild); pc.forEach(function (x) { p.appendChild(x); }); return; }
-          var np = p.cloneNode(false); np.removeAttribute("id");
-          pc.forEach(function (x) { np.appendChild(x); });
-          prev.parentNode.insertBefore(np, prev.nextSibling); prev = np; st.br++;
-        });
-        changed = true;
-      });
-    }
-    if (t.empty) {
-      Array.prototype.slice.call(root.querySelectorAll("p,div")).forEach(function (e) {
-        if (!e.parentNode || e.hasAttribute("id") || hasMedia(e) || e.querySelector(CE_SEL)) return;
-        if (e.closest("pre,td,th")) return;
-        if (/\S/.test(e.textContent || "")) return;
-        var onlyBr = Array.prototype.every.call(e.children, function (c) { return c.localName === "br"; });
-        if (!onlyBr) return;
-        e.parentNode.removeChild(e); st.empty++; changed = true;
-      });
-    }
-    if (changed) root.normalize();
-    return changed;
-  }
   async function tidyScan(apply) {
     var t = tidyOpts(), st = { span: 0, empty: 0, br: 0, attr: 0, ch: 0 };
     if (!tidyOn(t)) return st;
@@ -2320,49 +2209,6 @@ import { scKey, scanDoc, hasMedia, lastTextNode, TERM } from "./js/text/scan.js"
     "La lingua indicata sembra diversa da quella del testo ({0}).": "The language set seems different from the text ({0}).",
     "italiano": "Italian", "inglese": "English", "spagnolo": "Spanish", "francese": "French", "tedesco": "German", "portoghese": "Portuguese"
   });
-  var MQ_SMALL = new Set("di a da in con su per tra fra il lo la i gli le un uno una e ed o del dello della dei degli delle al allo alla ai agli alle dal dalla nel nella sul sulla che the of and a an in on at to for by with or as from".split(" "));
-  var MQ_PART = new Set("de van von der den dos das da".split(" "));
-  function mqCap(w) {
-    return w.replace(/(^|['’\-])(\p{L})/gu, function (m, p, c) { return p + c.toUpperCase(); });
-  }
-  function mqTitle(s) {
-    return s.toLowerCase().split(/\s+/).map(function (w, i) {
-      var bare = w.replace(/[^\p{L}]/gu, "");
-      if (i > 0 && MQ_SMALL.has(bare)) return w;
-      var el = /^(dell|nell|sull|all|dall|l|un|quest|quell)(['’])(.+)$/iu.exec(w);
-      if (el && i > 0) return el[1] + el[2] + mqCap(el[3]);
-      return mqCap(w);
-    }).join(" ");
-  }
-  function mqName(s) {
-    return s.toLowerCase().split(/\s+/).map(function (w, i) { return i > 0 && MQ_PART.has(w) ? w : mqCap(w); }).join(" ");
-  }
-  function mqIsCaps(s) { return /\p{L}{3}/u.test(s) && s === s.toUpperCase() && s !== s.toLowerCase(); }
-  function mqIsLower(s) { return /\p{L}{3}/u.test(s) && s === s.toLowerCase() && s !== s.toUpperCase(); }
-  var MQ_LANG = {
-    it: "il lo la le gli di che e un una per non con del della dei delle sono è ha ho come più ma anche se si mi ti ci nel nella al alla",
-    en: "the and of to a in is that it was for on with as he she his her they you not but be at by have had this from",
-    es: "el la los las de que y en un una por con no es se su para como más pero lo del al",
-    fr: "le la les de des et en un une que qui est pas pour dans sur il elle ne se ce au du plus",
-    de: "der die das und ist nicht ein eine zu mit den von sie er es auf für dem im auch",
-    pt: "o a os as de que e em um uma para com não é se mais mas do da dos das"
-  };
-  var MQ_LNAME = { it: "italiano", en: "inglese", es: "spagnolo", fr: "francese", de: "tedesco", pt: "portoghese" };
-  function mqDetect(text) {
-    var words = text.toLowerCase().match(/\p{L}+/gu) || [];
-    if (words.length < 150) return null;
-    var sc = {};
-    Object.keys(MQ_LANG).forEach(function (l) {
-      var set = new Set(MQ_LANG[l].split(" ")), n = 0;
-      words.forEach(function (w) { if (set.has(w)) n++; });
-      sc[l] = n / words.length;
-    });
-    var ks = Object.keys(sc).sort(function (a, b) { return sc[b] - sc[a]; });
-    if (sc[ks[0]] < 0.12 || sc[ks[0]] < sc[ks[1]] * 1.35) return null;
-    return ks[0];
-  }
-  var MQ_BADT = /^(unknown|untitled|senza titolo|sconosciuto|book|libro|document|documento|titolo)$/i, MQ_BADA = /^(unknown|sconosciuto|autore sconosciuto|sconosciuta|n\/a|author|autore)$/i;
-  var MQ_FRONT = /^(copyright|indice|sommario|contents?|table of contents|dedica|ringraziamenti|prefazione|prologo|capitolo|chapter|note|cover|copertina|frontespizio|title page|colophon|introduzione)/i;
   async function mqRun() {
     var out = $("mq-out"), list = $("mq-list"); list.innerHTML = ""; $("mq-apply").style.display = "none"; out.textContent = T("Analizzo…");
     try {
