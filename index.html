@@ -799,7 +799,8 @@ summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;bor
    Ondata 1: tipografia e scan. Ondata 2: utility condivise, titoli e struttura,
    pulizia del codice, controllo dei metadati. Ondata 3: percorsi EPUB, note a
    piè di pagina, albero dell'indice. Ondata 4: contrasto WCAG, validazione
-   EPUB, namespace dei metadati. */
+   EPUB, namespace dei metadati. Ondata 5: DRM e testo semplice del libro,
+   ricerca dei metadati online, formato dei pesi. */
 import { fixText, fixDoc } from "./js/text/typography.js";
 import { scKey, scanDoc, hasMedia, lastTextNode, TERM } from "./js/text/scan.js";
 import { norm, CE_SEL } from "./js/text/shared.js";
@@ -810,6 +811,9 @@ import { dirOf, esc, absPath, relPath } from "./js/epub/paths.js";
 import { decU, fnLabel, fnIds, fnBody, fnSetType, fnSetNum } from "./js/epub/footnotes.js";
 import { navOf, kids, tocTree } from "./js/epub/toc.js";
 import { DC, OPF } from "./js/epub/ns.js";
+import { plain, drm } from "./js/epub/book.js";
+import { fromGoogle, fromOpenLibrary } from "./js/epub/lookup.js";
+import { fmtSize } from "./js/epub/images.js";
 import { declMap, pairOf, hex } from "./js/a11y/contrast.js";
 import { validateEpub, vSig } from "./js/validate.js";
 /* Ponte nativo: in app Android abilita window.claude.use("downloads"), che saveFile()
@@ -903,7 +907,6 @@ import { validateEpub, vSig } from "./js/validate.js";
     return items().filter(function (i) { return id && i.getAttribute("id") === id; })[0] ||
       items().filter(function (i) { return (i.getAttribute("properties") || "").split(/\s+/).indexOf("cover-image") >= 0; })[0] || null;
   }
-  function plain(s) { return s ? (new DOMParser().parseFromString(s, "text/html").body.textContent || "").trim() : ""; }
 
   var origFile = null;
   async function openFile(file, keep) {
@@ -1084,12 +1087,6 @@ import { validateEpub, vSig } from "./js/validate.js";
         return null;
       })();
     }
-    async function drm(z) {
-      var f = z.file("META-INF/encryption.xml"); if (!f) return false;
-      var algs = (await f.async("string")).match(/Algorithm="([^"]+)"/g) || [];
-      /* l'offuscamento dei font è normale; qualsiasi altra cifratura è DRM */
-      return algs.some(function (a) { return !/idpf\.org\/2008\/embedding|ns\.adobe\.com\/pdf\/enc#RC/.test(a); });
-    }
     $("cv-go").addEventListener("click", async function () {
       if (!src) return;
       var go = $("cv-go"), to = $("cv-to").value; go.disabled = true; msg(T("Conversione in corso…"));
@@ -1171,33 +1168,6 @@ import { validateEpub, vSig } from "./js/validate.js";
     r.readAsDataURL(f);
     say(T("Nuova copertina pronta: verrà applicata al salvataggio."));
   });
-  function imgUrl(u) { return (u || "").replace(/^http:/, "https:"); }
-  var LANGS = { ita: "it", eng: "en", fre: "fr", fra: "fr", ger: "de", deu: "de", spa: "es", por: "pt", lat: "la" };
-
-  async function fromGoogle(t, a) {
-    var q = "intitle:" + t + (a ? " inauthor:" + a : "");
-    var r = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=6&printType=books&q=" + encodeURIComponent(q));
-    if (!r.ok) throw new Error("Google Books " + r.status);
-    return ((await r.json()).items || []).map(function (it) {
-      var v = it.volumeInfo || {}, l = v.imageLinks || {}, th = imgUrl(l.thumbnail || l.smallThumbnail);
-      return { title: v.title, authors: v.authors || [], publisher: v.publisher, language: v.language,
-        date: v.publishedDate, tags: v.categories || [], desc: plain(v.description),
-        thumb: th, cover: th && th.replace("zoom=1", "zoom=2") };
-    });
-  }
-
-  async function fromOpenLibrary(t, a) {
-    var u = "https://openlibrary.org/search.json?limit=6&fields=title,author_name,publisher,first_publish_year,language,subject,cover_i&title=" +
-      encodeURIComponent(t) + (a ? "&author=" + encodeURIComponent(a) : "");
-    var r = await fetch(u);
-    if (!r.ok) throw new Error("Open Library " + r.status);
-    return ((await r.json()).docs || []).map(function (d) {
-      var c = d.cover_i ? "https://covers.openlibrary.org/b/id/" + d.cover_i : "";
-      return { title: d.title, authors: d.author_name || [], publisher: (d.publisher || [])[0],
-        language: LANGS[(d.language || [])[0]] || "", date: d.first_publish_year ? String(d.first_publish_year) : "",
-        tags: (d.subject || []).slice(0, 5), desc: "", thumb: c && c + "-S.jpg", cover: c && c + "-L.jpg" };
-    });
-  }
 
   async function search() {
     var t = val("title"), a = split(val("authors"), ";")[0] || "", box = $("results");
@@ -1348,7 +1318,6 @@ import { validateEpub, vSig } from "./js/validate.js";
     var w = parseInt($("i-width").value, 10) || 0, q = parseFloat($("i-q").value) || 0;
     return (!w && !q) ? null : { w: w, q: q || 0.85 };
   }
-  function fmtSize(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
   async function optimizeImages(apply) {
     var io = imgOpts();
     if (!io) return null;
