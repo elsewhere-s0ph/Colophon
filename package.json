@@ -7,6 +7,7 @@
   "scripts": {
     "build": "sh build.sh && node scripts/copy-web.mjs",
     "check": "node scripts/check.mjs",
+    "test:e2e": "node tests/fixtures/make-epub.mjs && playwright test",
     "icons": "node scripts/gen-android-icons.mjs",
     "verify:apk": "node scripts/verify-apk.mjs"
   },
@@ -15,6 +16,7 @@
     "@capacitor/core": "^6.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.50.0",
     "@capacitor/cli": "^6.2.0",
     "sharp": "^0.33.5"
   }
