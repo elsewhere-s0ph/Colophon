@@ -1,6 +1,10 @@
 node_modules/
 dist/
 .lighthouseci/
+playwright-report/
+test-results/
+tests/fixtures/*.epub
+tests/fixtures/racconto.txt
 android/.gradle/
 android/app/build/
 android/build/
