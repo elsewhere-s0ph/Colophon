@@ -1,7 +1,11 @@
 name: e2e
 
+# Rete di sicurezza funzionale: gira su ogni PR verso main e su richiesta
+# manuale (workflow_dispatch). NON gira su ogni push: quello veloce e'
+# checks.yml (build + check + Lighthouse 1 run senza assertions).
+# Con l'avvio manuale il workflow completa anche la parte "deep":
+# Lighthouse 3 run con budget (lighthouserc-deep.json).
 on:
-  push:
   pull_request:
   workflow_dispatch:
 
@@ -36,5 +40,19 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore
+      # ---- parte "deep": solo con avvio manuale (workflow_dispatch) ----
+      - name: Individua Chrome
+        if: github.event_name == 'workflow_dispatch'
+        run: echo "CHROME_PATH=$(command -v google-chrome-stable || command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Lighthouse budget (3 run, assertions)
+        if: github.event_name == 'workflow_dispatch'
+        run: npx --yes @lhci/cli@0.14.x autorun --config=lighthouserc-deep.json
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'workflow_dispatch'
+        with:
+          name: lighthouse-deep
+          path: .lighthouseci-deep
           retention-days: 14
           if-no-files-found: ignore
