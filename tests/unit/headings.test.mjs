@@ -25,3 +25,13 @@ test("HD_TOP è per parti, libri e affini", () => {
   assert.ok(HD_TOP.test("LIBRO I"));
   assert.ok(!HD_TOP.test("Capitolo 1"));  // i capitoli non sono pezzi di primo livello
 });
+
+test("HD_TOP non scambia le parole che iniziano per «part…»", () => {
+  // Regressione: senza il flag «u» la classe [\p{L}] del lookahead era letta
+  // come elenco di lettere letterali e «Partire» passava per «Parte»,
+  // facendo credere a hdRun che il libro avesse un suo titolo di primo livello.
+  assert.ok(!HD_TOP.test("Partire bene"));
+  assert.ok(!HD_TOP.test("Partito"));
+  assert.ok(!HD_TOP.test("Particelle elementari"));
+  assert.ok(!HD_TOP.test("Libreria"));
+});

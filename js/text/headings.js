@@ -8,7 +8,7 @@ import { hasMedia } from "./scan.js";
 import { norm, CE_SEL } from "./shared.js";
 
   var HD_RX = /^(capitolo|cap\.|chapter|parte|part|libro|book|prologo|prologue|epilogo|epilogue|prefazione|preface|introduzione|introduction|appendice|appendix|ringraziamenti|acknowledg(?:e)?ments|dedica|dedication)(?![\p{L}])/iu;
-  var HD_TOP = /^(parte|part|libro|book)(?![\p{L}])/i;
+  var HD_TOP = /^(parte|part|libro|book)(?![\p{L}])/iu;
   function hdBlocks(d) {
     var root = d.getElementsByTagName("body")[0], out = [];
     if (!root) return out;
