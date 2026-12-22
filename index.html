@@ -74,7 +74,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 body{margin:0;background:var(--md-surface);color:var(--md-on-surface);font:400 1rem/1.5 "Roboto Flex",system-ui,sans-serif;font-variation-settings:"opsz" 16;-webkit-font-smoothing:antialiased}
-@font-face{font-family:"Roboto Flex";font-style:normal;font-weight:100 1000;font-stretch:25% 151%;font-display:swap;src:url(fonts/roboto-flex.woff2) format("woff2")}
+@font-face{font-family:"Roboto Flex";font-style:normal;font-weight:100 1000;font-stretch:25% 151%;font-display:optional;src:url(fonts/roboto-flex.woff2) format("woff2")}
 main{max-width:760px;margin:0 auto;padding:12px 14px 28px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
 .small{color:var(--md-on-surface-variant);font-size:.875rem;line-height:1.45}
@@ -266,7 +266,7 @@ label.btn:not(.ghost){color:var(--md-on-primary)}
 .opt>summary::after{content:"";flex:none;width:36px;height:36px;border-radius:50%;background:var(--md-sc-highest) var(--chev) center/24px no-repeat;transition:transform .4s var(--ease),background-color .2s}
 .opt[open]>summary::after{transform:rotate(180deg);background-color:var(--md-secondary-container)}
 .opt>summary:hover::after{background-color:var(--md-secondary-container)}
-.opt[open]>*:not(summary){animation:dropin .35s var(--ease2) both}
+.opt[open]>*:not(summary){animation:dropin .35s var(--ease2) both;overflow-anchor:none}
 /* Niente evidenziaquando/tap-highlight blu al tocco, su tutto (accordion, link, pulsanti, footer); il focus ring resta per la tastiera */
 *{-webkit-tap-highlight-color:transparent}
 summary:focus{outline:none}
@@ -313,8 +313,8 @@ summary:focus-visible{outline:3px solid var(--md-primary);outline-offset:2px;bor
 .savebar .btn:first-child{flex:1 1 auto;font-size:1rem}
 .msg{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:max-content;max-width:min(92vw,560px);margin:0;min-height:0;text-align:left;padding:14px 20px;border-radius:18px;background:var(--md-inverse-surface);color:var(--md-inverse-on-surface);font-size:.9375rem;box-shadow:var(--shadow3);animation:riseMsg .35s var(--ease) both}
 .msg:empty{display:none}
-.upd{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:14px;width:max-content;max-width:min(92vw,560px);padding:10px 10px 10px 20px;border-radius:18px;background:var(--md-inverse-surface);color:var(--md-inverse-on-surface,#fff);box-shadow:0 4px 16px rgba(0,0,0,.3)}
-.upd.on{display:flex}
+.upd{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;display:flex;visibility:hidden;align-items:center;gap:14px;width:max-content;max-width:min(92vw,560px);padding:10px 10px 10px 20px;border-radius:18px;background:var(--md-inverse-surface);color:var(--md-inverse-on-surface,#fff);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.upd.on{visibility:visible}
 .upd .btn{flex:none;min-height:40px;padding:0 18px}
 .msg.err{background:var(--md-error-container);color:var(--md-on-error-container)}
 
