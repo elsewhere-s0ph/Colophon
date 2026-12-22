@@ -25,6 +25,8 @@ jobs:
       # binario dalle optionalDependencies; i browser li installa il passo dedicato)
       - run: npm install --no-audit --no-fund --ignore-scripts
       - run: npm run build
+      # unit test delle funzioni pure estratte (zero dipendenze)
+      - run: npm run test:unit
       # fixture dei test generati a runtime (mai committati)
       - run: node tests/fixtures/make-epub.mjs
       - run: npx playwright install --with-deps chromium

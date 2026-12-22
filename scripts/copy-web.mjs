@@ -24,7 +24,7 @@ const FILES = [
   "og-image.png"
 ];
 
-const DIRS = ["lib", "dict", "fonts", ".well-known"];
+const DIRS = ["lib", "dict", "fonts", ".well-known", "js"];
 
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
