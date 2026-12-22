@@ -41,6 +41,9 @@ test("aprire gli accordion del pannello opzioni non sposta lo scroll (Pixel touc
   await page.setInputFiles("#file", FIXTURE_EPUB);
   await expect(page.locator("#book")).toBeVisible();
   await expect(page.locator("#pv")).toContainText("Il vecchio pescatore");
+  // Il log va azzerato SOLO ORA: all'avvio l'app fa focus programmatici legittimi
+  // (il dialogo onboarding della lingua); quello che conta è la finestra del test.
+  await page.evaluate(function () { window.__scrollLog = []; });
 
   // Primo accordion: "Stile e impaginazione" (contiene #s-margin)
   const sec1 = page.locator("details.opt:has(#s-margin)");

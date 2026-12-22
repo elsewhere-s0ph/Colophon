@@ -35,6 +35,12 @@ jobs:
       - run: node tests/fixtures/make-epub.mjs
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
+      # Esito dei test nel riepilogo della run: i log grandi vengono troncati
+      # nella pagina, così i fallimenti restano leggibili da lì (titolo e errore
+      # di ogni test, dal report JSON generato dalla config).
+      - name: Esito Playwright nel riepilogo
+        if: always()
+        run: node scripts/pw-summary.mjs
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

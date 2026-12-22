@@ -5,7 +5,7 @@ export default defineConfig({
   timeout: 30_000,
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["html", { open: "never" }], ["list"]] : "list",
+  reporter: process.env.CI ? [["html", { open: "never" }], ["list"], ["json", { outputFile: "pw-report.json" }]] : "list",
   use: {
     baseURL: "http://127.0.0.1:4173",
   },
