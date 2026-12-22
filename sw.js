@@ -8,7 +8,8 @@ var DATA = "colophon-data-1"; // correttore e dizionari: cambiano di rado, resta
 var CORE = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png",
   "shortcut-open.png", "shortcut-privacy.png", "shortcut-lang.png",
-  "lib/jszip.min.js", "fonts/roboto-flex.woff2"];
+  "lib/jszip.min.js", "fonts/roboto-flex.woff2",
+  "js/text/typography.js", "js/text/scan.js"];
 // Indispensabili: senza questi l'installazione fallisce e riparte al prossimo avvio
 var ESSENTIAL = ["./", "index.html"];
 var LATER = ["hunspell.bundle.js", "dict/it.aff", "dict/it.dic", "dict/en.aff", "dict/en.dic"];
