@@ -17,7 +17,7 @@ const read = p => (existsSync(p) ? readFileSync(p, "utf8") : "");
 console.log("— File sorgente —");
 const SRC = [
   "index.html", "sw.js", "manifest.webmanifest", "_headers", "robots.txt", "sitemap.xml",
-  "build.sh", "hunspell.bundle.js",
+  "build.sh", "hunspell.bundle.js", "app.css",
   "apple-touch-icon.png", "icon.svg", "icon-192.png", "icon-512.png",
   "icon-maskable-192.png", "icon-maskable-512.png",
   "shortcut-open.png", "shortcut-privacy.png", "shortcut-lang.png",
@@ -64,6 +64,7 @@ check(/<meta\s+name="description"/.test(html), "meta description");
 check(/<meta\s+name="viewport"/.test(html), "meta viewport");
 check(html.includes('rel="canonical" href="' + SITE + '/"'), "canonical = " + SITE + "/");
 check(html.includes('rel="manifest" href="manifest.webmanifest"'), "link manifest");
+check(html.includes('<link rel="stylesheet" href="app.css">'), "CSS esterno linkato (app.css, Ondata 7)");
 check((html.match(/<meta\s+name="theme-color"/g) || []).length === 2, "due theme-color (chiaro + scuro)");
 const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
 let ldOk = false;
@@ -153,7 +154,7 @@ check(!/<loc>https?:\/\/(?!colophon-editor\.pages\.dev)/.test(sm), "solo URL del
 console.log("— dist/ (build) —");
 for (const f of [
   "index.html", "sw.js", "manifest.webmanifest", "_headers", "robots.txt", "sitemap.xml",
-  "hunspell.bundle.js", "lib/jszip.min.js", "fonts/roboto-flex.woff2",
+  "hunspell.bundle.js", "app.css", "lib/jszip.min.js", "fonts/roboto-flex.woff2",
   "dict/it.dic", "icon-512.png", "icon-maskable-512.png"
 ]) check(existsSync(join("dist", f)), "dist/ contiene " + f);
 const distSw = read(join("dist", "sw.js"));

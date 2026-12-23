@@ -15,7 +15,7 @@ V=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' package.json | head -1)
 # un modulo ES nuovo entra nella precache senza liste da aggiornare a mano.
 # (L'impronta non cambia: sw.js e' escluso dal calcolo qui sotto.)
 node scripts/gen-core.mjs
-H=$(find . -type f \( -name '*.html' -o -name '*.js' -o -name '*.webmanifest' -o -name '*.png' -o -name '*.svg' -o -name '*.woff2' -o -name '*.aff' -o -name '*.dic' \) \
+H=$(find . -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' -o -name '*.webmanifest' -o -name '*.png' -o -name '*.svg' -o -name '*.woff2' -o -name '*.aff' -o -name '*.dic' \) \
   ! -name 'sw.js' ! -path './docs/*' ! -path './logo-alternativi/*' ! -path './.git/*' \
   ! -path './node_modules/*' ! -path './dist/*' ! -path './android/*' ! -path './.github/*' ! -path './.lighthouseci/*' \
   | LC_ALL=C sort | xargs cat | sha256sum | cut -c1-8)
