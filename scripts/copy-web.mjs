@@ -12,6 +12,7 @@ const FILES = [
   "robots.txt",
   "sitemap.xml",
   "hunspell.bundle.js",
+  "app.css",
   "icon-192.png",
   "icon-512.png",
   "icon-maskable-192.png",

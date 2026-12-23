@@ -11,7 +11,7 @@ var DATA = "colophon-data-1"; // correttore e dizionari: cambiano di rado, resta
 var CORE = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png",
   "shortcut-open.png", "shortcut-privacy.png", "shortcut-lang.png",
-  "lib/jszip.min.js", "fonts/roboto-flex.woff2",
+  "lib/jszip.min.js", "fonts/roboto-flex.woff2", "app.css",
   "js/text/typography.js", "js/text/scan.js",
   "js/text/shared.js", "js/text/headings.js", "js/text/tidy.js", "js/meta/metadata.js",
   "js/epub/paths.js", "js/epub/footnotes.js", "js/epub/toc.js",
